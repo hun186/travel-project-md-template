@@ -1,13 +1,13 @@
-# Travel Project Markdown Template — v0.2.0
+# Travel Project Markdown Template — v0.2.1
 跨 AI 代理人的長期旅遊研究與規劃記憶範本。延伸原專案的 current-state／memory／decisions／backlog 分流；GitHub 只保存通用模板，實際旅遊專案以 Google Drive (GD) 作為權威工作區。
 ## 一句話開始
 首次只需對有 GitHub／GD 存取能力的 AI 說：
-> 我預計 [日期或彈性期間] 去 [目的地] 旅遊，使用 travel-project-md-template 進行代理人持久化研究，我的 GD 目錄網址是 [URL]。
+> 我預計 [日期或彈性期間] 去 [目的地] 旅遊，請先閱讀 https://github.com/hun186/travel-project-md-template 的 README，依範本進行旅遊研究與持久化。我的 Google Drive 資料夾網址是 [GD URL]。
 
 接續只需說：
-> 接續這個旅遊專案：[GD URL]，幫我 [本輪目標]。
+> 請依 https://github.com/hun186/travel-project-md-template 接續我的旅遊專案：[GD URL]，幫我 [本輪目標]。
 
-若 AI 不認得名稱，附本 repository URL：https://github.com/hun186/travel-project-md-template 。私人 repo 需要授權；不能僅靠名稱自動啟用。
+首次使用或切換陌生代理人，完整 GitHub 網址為預設入口，而非選填；不假設代理人知道範本名稱。已定位的同一對話可簡稱「繼續規劃」。代理人應實際讀取 README 與 template/START.md，而非根據名稱猜測內容。若 GitHub 無法讀取，請使用者提供可存取的範本或授權；若 GD 無寫入能力，明示唯讀／待同步，不假裝初始化成功。
 代理人讀 [START.md](template/START.md)，自動判斷 NEW／RESUME／MIGRATION／READ_ONLY，按 [BOOTSTRAP.md](template/BOOTSTRAP.md) 初始化或定位既有記憶，按 [AGENTS.md](template/AGENTS.md) 執行任務並將有持久價值的成果自動寫回 GD、讀回驗證。資訊不足才詢問，已知資訊不重問。無須使用者記住檔名、SHA 或每次提醒同步。
 分享目錄若可被其他人閱讀，代理人須將內部記憶另放私人 GD；用既有分享根 ID 反查，不在共享目錄公開私人入口。既有手冊及分享連結保留。
 ## 架構
