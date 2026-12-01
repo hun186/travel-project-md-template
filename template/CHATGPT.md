@@ -1,0 +1,2 @@
+# ChatGPT / browser agent entry
+使用者指定 GD 旅遊資料夾後，請定位 AgentContext/AGENTS.md，實際讀取並依其規則工作。固定載入 context/project.md 與 context/memory.md，其他檔按任務選讀。只要工作區有授權且工具可寫，完成後做必要記憶更新並讀回驗證。若僅能讀取或無連線，明確回報並提供要寫入的 Markdown 差異，不假裝完成。每次新對話貼：「接續 [GD 根目錄連結] 的旅遊規劃，先讀 AgentContext/AGENTS.md、context/project.md、context/memory.md，依任務路由繼續 [本輪目標]。」
