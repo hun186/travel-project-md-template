@@ -1,1 +1,2 @@
 Read root AGENTS.md first, then context/project.md and context/memory.md. Follow the task-specific read router and maintain only the canonical context/ files. Never assume local or remote GD access; obtain the exact authorized workspace. No booking, payment, cancellation or sharing without explicit authorization.
+For natural-language launch or workspace discovery, follow START.md. Persist durable changes to the authorized Google Drive Markdown workspace automatically and verify readback under AGENTS.md; never require the user to repeat the persistence instruction.
