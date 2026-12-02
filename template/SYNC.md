@@ -6,3 +6,6 @@
 4. 依計畫建立/核對唯一回執，按 bundle ID 查重；回執確認後標 journal COMPLETED 並讀回。不完整則回報部分失敗；不得宣稱完整合併。未確認回執不刪分支。
 ## 中斷恢復
 只有有效唯一合併者可恢復。若 journal pending 而 project 未標 IN_PROGRESS，先核對 Main 及原值，再決定繼續或安全取消；若已 IN_PROGRESS，按實際讀回比對 base/plan，已套用不重放，未套用可續，意外值停止保留衝突，不覆寫他人變更。若 project 已 CLEAN 且 last_batch_id 相符，驗證結果及補回執/完成 journal，不再遞增 revision。no-op 同樣記 batch ID；重試須冪等。若已 CLEAN 但 journal 未完成，不接受新合併直到恢復結束。不得自動回滾後續更新。若無排他或工具無法原地更新，保留分支及差異，回報待處理。
+
+## 逐檔故障邊界補強
+每次目標寫入前核對 project batch/revision/state、目標 ID 與預期 base/plan、已驗證目標是否仍相符；不一致停止。寫入結果未知（含 API 已成功但回應遺失）時先依原 ID 讀回，等於 plan 則補記進度，等於 base 才在權限及排他仍有效時重試，其他值停止。新增檔以計畫中預分配 ID（工具支援時）或唯一 request token 與父 folder ID 查找；沒有可靠唯一結果不得重試建立，同名不算證據。任何標記、回執寫入或讀回失敗均按實際狀態恢復；回執核對 bundle、project、result revision 與映射，衝突不得改寫。完成 journal 前再次核對 Main 與回執；未完成 journal 即使 Main CLEAN 亦禁止下一筆合併。讀者依 BRANCH 驗證快照。上述檢查不是強制 CAS/鎖，不能阻止不遵守協議的外部寫者。

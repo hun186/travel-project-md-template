@@ -6,10 +6,13 @@
 ## 保存與提交
 1. 有持久變更才建立 branches/BR-<UUIDv4>，使用工具產生高熵 UUID 或 Drive 伺服器分配的唯一 ID（不能可靠取得則只輸出差異）。建立後核對唯一 folder ID、project ID、base revision。每個對話獨立分支；若建立結果未知，按返回 ID 或唯一 request token 查找，不盲目重試。重名或多個匹配停止。
 2. 以不可變 change-set 保存：manifest、changes、evidence 可合為單一 Markdown bundle；分多檔時先完整寫入讀回，再發佈封存 manifest，列所有檔 ID、版本或可驗證內容摘要。未封存或不全者不得合併。後續修訂建立新 UUID bundle，引用 supersedes；不能改已提交內容。未提交草稿也僅可由唯一寫者更新。
-3. 記錄變更操作 add/update/propose-retire、目標路徑、既有正式 ID 或臨時 ID、base record（涉及欄位的原值/預期不存在）、新值、證據、來源時間與限制；不提交整份覆寫 Main 文件。新紀錄用 TMP-<branch-id>-<local-counter>，所有跨檔引用用同一臨時 ID；只有合併者分配正式 ID。新 domain/schema 提交定義與依賴，不直接建立 Main 檔。
+3. 記錄變更操作 add/update/propose-retire、目標路徑、既有正式 ID 或臨時 ID、base record（涉及欄位的原值/預期不存在）、新值、證據、來源時間與限制；不提交整份覆寫 Main 文件。新紀錄用 TMP-<branch-id>-<bundle-id>-<local-counter>，所有跨檔引用用同一臨時 ID；只有合併者分配正式 ID。新 domain/schema 提交定義與依賴，不直接建立 Main 檔。
 4. 在 merge-requests/ 以獨立 MR-<UUID> 建立不可變提交信封，記錄 project、branch folder ID、bundle ID、base revision、前序／替代 MR、摘要；讀回驗證。不要修改共享 queue/index。以列舉 MR 文件與 merge-history/ 回執判定 pending/merged/conflict；不信任分支內自行宣稱已合併。重試以同一 bundle ID 去重。無變更不提交。
 5. 分支及 MR 都讀回才回報「分支已保存／已提交，待合併」；只成功保存分支則回報「分支已保存，MR 待提交」。兩者皆未確認則提供待匯入差異。Main revision 不因提交遞增。保留分支與證據直到確認回執；不可自動清除。
 ## 讀取待合併成果
 其他代理人可選讀已封存且相關的 pending bundle 作 provisional overlay，標示分支/來源/未合併；不得當正式事實、已接受決策或交易確認。新研究可引用其臨時 ID 與 MR 依賴；合併時先解析依賴及 ID 映射。未確認分支所有權不編輯原分支。
 ## 能力降級
 可建立並讀回新 GD 檔即可提交，不必有 Main 原地更新能力；不能安全建立/讀回則 READ_ONLY。任何新資料、證據、分支與回執都留私人 GD；不放公開 GitHub/分享根。不自動取得權限或排程。
+
+## 快照與跨批次識別補強
+每次讀 Main 前後核對 project ID、revision、sync_state、last_batch_id（no-op 也可能改 batch）及讀取目標的 file ID/version 或實際內容摘要；不一致則重讀或停止。無法取得可靠版本時重讀內容比對，僅為合作式偵測，不保證強一致性。已提交 bundle 各自使用唯一 bundle ID；即使同一 branch 開多批、counter 重置也不得重用 TMP ID。舊格式 TMP 引用保留原映射，不重新編號；新格式採 TMP-<branch-id>-<bundle-id>-<local-counter>。不可自動接受未經授權的外部 Main 改動；發現疑點回報，不自行覆寫。
