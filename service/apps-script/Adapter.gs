@@ -1,0 +1,39 @@
+// Apps Script V8 prototype. No public web app, trigger or agent-callable endpoint.
+// Install core.js as second .gs source; only trusted owner has script access.
+function serviceConfig_(){
+  const raw=PropertiesService.getScriptProperties().getProperty("MEMORY_SERVICE_CONFIG");
+  if(!raw)throw Error("CONFIG_MISSING");
+  const c=JSON.parse(raw);if(c.enabled!==true||c.isolationVerified!==true)throw Error("SERVICE_DISABLED");return c;
+}
+function serviceStore_(c){
+  const lock=LockService.getScriptLock();
+  const allowed=new Map([[c.projectFileId,c.contextFolderId],[c.journalFileId,c.contextFolderId]]);
+  Object.entries(c.targets).forEach(([path,id])=>allowed.set(id,path.startsWith("context/domain/")?c.domainFolderId:c.contextFolderId));
+  function exact(id,parent){
+    if(!parent)throw Error("PARENT_MISSING");
+    const f=DriveApp.getFileById(id),ps=f.getParents();
+    if(f.isTrashed()||!ps.hasNext()||ps.next().getId()!==parent||ps.hasNext()||!["text/plain","text/markdown","application/octet-stream"].includes(f.getMimeType()))throw Error("FILE_SCOPE_OR_TYPE");
+    return f;
+  }
+  function resolve(id){if(!allowed.has(id))throw Error("FILE_NOT_ALLOWED");return exact(id,allowed.get(id));}
+  return {
+    tryLock(){return lock.tryLock(1000);},
+    releaseLock(){lock.releaseLock();},
+    read(id){return resolve(id).getBlob().getDataAsString("UTF-8");},
+    write(id,value){resolve(id).setContent(value);},
+    receiptSlot(bundleId){
+      if(!/^[A-Za-z0-9_-]{1,128}$/.test(bundleId))throw Error("BAD_BUNDLE_ID");
+      const fs=DriveApp.getFolderById(c.receiptFolderId).getFilesByName("receipt-"+bundleId+".md");
+      if(!fs.hasNext())throw Error("PREPROVISION_RECEIPT_SLOT");
+      const f=fs.next(),id=f.getId();if(fs.hasNext()||allowed.has(id))throw Error("AMBIGUOUS_RECEIPT_SLOT");
+      exact(id,c.receiptFolderId);allowed.set(id,c.receiptFolderId);return id;
+    },
+    digest(value){return Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,value,Utilities.Charset.UTF_8).map(b=>("0"+((b+256)%256).toString(16)).slice(-2)).join("");}
+  };
+}
+function mergeApprovedPlan(){
+  const c=serviceConfig_(),f=DriveApp.getFileById(c.approvedPlanFileId),ps=f.getParents();
+  if(f.isTrashed()||!ps.hasNext()||ps.next().getId()!==c.approvalFolderId||ps.hasNext())throw Error("APPROVAL_SCOPE");
+  return MemoryMergeService(serviceStore_(c),c,JSON.parse(f.getBlob().getDataAsString("UTF-8")));
+}
+function recoverPendingMerge(){const c=serviceConfig_();return MemoryMergeService(serviceStore_(c),c,null);}

@@ -9,3 +9,6 @@
 
 ## 逐檔故障邊界補強
 每次目標寫入前核對 project batch/revision/state、目標 ID 與預期 base/plan、已驗證目標是否仍相符；不一致停止。寫入結果未知（含 API 已成功但回應遺失）時先依原 ID 讀回，等於 plan 則補記進度，等於 base 才在權限及排他仍有效時重試，其他值停止。新增檔以計畫中預分配 ID（工具支援時）或唯一 request token 與父 folder ID 查找；沒有可靠唯一結果不得重試建立，同名不算證據。任何標記、回執寫入或讀回失敗均按實際狀態恢復；回執核對 bundle、project、result revision 與映射，衝突不得改寫。完成 journal 前再次核對 Main 與回執；未完成 journal 即使 Main CLEAN 亦禁止下一筆合併。讀者依 BRANCH 驗證快照。上述檢查不是強制 CAS/鎖，不能阻止不遵守協議的外部寫者。
+
+## Service 模式
+ENFORCED_SERVICE 時本文件的手動寫入步驟不可用；所有 Main 更新交單一服務，普通代理人不得改 journal/receipt。Service journal '# Service merge journal v1' 後為 JSON：IDLE/PENDING/COMPLETED；PENDING 含 approved plan，由服務恢復，不手動清除。部署與切換須停用其他寫者；未驗證仍 SUBMIT_ONLY。

@@ -87,3 +87,11 @@ GitHub 根目錄 tests/ 為獨立沙箱參考模型；不等同 GD 實機驗收�
 | B44 | 待合併／衝突／journal 未完成 | 不歸檔 |
 
 Sandbox reference model: `node tests/pending_queue_sandbox.cjs`；結果及限制見 GitHub tests/QUEUE.md，不等同實機驗收。
+
+## Level 3 prototype（實機未執行）
+- S01: separate identity/ACL prevents direct Main, journal, receipt writes.
+- S02: actual same-script competing executions serialize; busy writes nothing.
+- S03: disposable GD plan, lost response, recovery, unique receipt, stale plan rejection.
+- S04: no public endpoint, private approved plan, allowlisted ID/parent, old writer bypass blocked by ACL.
+- S05: legacy/service receipt and journal compatibility, controlled migration.
+Sandbox: `node tests/service_core_sandbox.cjs` (mock lock/storage only); not live PASS.

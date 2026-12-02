@@ -17,3 +17,6 @@
 
 ## 積壓與歸檔閘門
 按 QUEUE.md 完整分頁核對 MR/回執/衝突，部分或不穩清單不得自動合併；每筆重新核對相關來源與排他。預設每輪最多 10 個 bundle，未處理保留。catalog 非權威，舊摘要不授權合併。按 ARCHIVE.md 只對核實已合併且 journal 完成者邏輯歸檔；不搬移或刪除原始 MR、bundle、receipt 或映射。
+
+## Service prototype compatibility
+ENFORCED_SERVICE 僅在部署驗證後啟用。普通代理人只提交 MR，不可直接走 SYNC；可信 owner 完成 Gate、核實歷史回執、審核 plan，交唯一服務核心執行。原型未自動選 MR、未部署。既有檔案更新以外（新檔/遷移）須另受控維護。

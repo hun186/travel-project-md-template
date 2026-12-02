@@ -11,3 +11,6 @@
 5. 若工具無法安全取得完整清單與必要證據，維持 SUBMIT_ONLY；可依已知 MR 讀取 provisional overlay，不自動合併。所有判斷仍遵守 MERGE/SYNC。
 ## 衍生 catalog 與摘要（可選）
 可在單一合併者的私有工作副本產生摘要，記載 project、observed revision/batch、查核時間、掃描範圍、COMPLETE/PARTIAL、MR/bundle/file IDs、狀態/理由、依賴與 receipt ID、下一步。預設不另存共享檔；若需持久化，建立唯一 UUID 的 immutable catalog snapshot（不可更新共享 pointer），私人 GD，非權威；不依舊 snapshot 執行合併/歸檔，使用前重新讀取來源。無需掃描歷史全文；由可驗證 ID 查回所需原件。不要因摘要省 Token 而丟失未合併證據。
+
+## Service receipt format
+僅確認啟用原型工作區：'# Reserved service receipt — not merged' 為未合併保留槽；'# Service merge receipt v1' 後為 JSON（projectId,bundleId,mrId,batchId,baseRevision,resultRevision,planDigest,targets,mapping,outcome）。核實唯一 ID、project、歷史 revision、映射及 journal；PENDING 優先恢復，未完成不得稱已合併。未知格式與不一致回執 fail closed。保留舊格式回執，不重放舊 bundle。

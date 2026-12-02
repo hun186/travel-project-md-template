@@ -1,0 +1,19 @@
+{
+  "projectId": "P",
+  "bundleId": "B",
+  "mrId": "MR_B",
+  "baseRevision": 15,
+  "timestamp": "2026-12-03T00:00:00Z",
+  "projectBefore": "- project_id: P\n- status: INITIALIZED\n- memory_protocol: branch-v1\n- merge_mode: ENFORCED_SERVICE\n- revision: 15\n- sync_state: CLEAN\n- last_batch_id: old\n- last_updated: 2026-12-01T00:00:00Z\n",
+  "targets": [
+    {
+      "path": "context/evidence.md",
+      "id": "REPLACE",
+      "before": "old exact text",
+      "after": "approved exact text"
+    }
+  ],
+  "mapping": {
+    "TMP-A-B-1": "FND-021"
+  }
+}

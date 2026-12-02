@@ -1,0 +1,16 @@
+{
+  "enabled": false,
+  "isolationVerified": false,
+  "projectId": "REPLACE",
+  "projectFileId": "REPLACE",
+  "journalFileId": "REPLACE",
+  "contextFolderId": "REPLACE",
+  "domainFolderId": "REPLACE",
+  "receiptFolderId": "REPLACE",
+  "approvalFolderId": "REPLACE",
+  "approvedPlanFileId": "REPLACE",
+  "targets": {
+    "context/evidence.md": "REPLACE",
+    "context/memory.md": "REPLACE"
+  }
+}

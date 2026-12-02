@@ -1,0 +1,22 @@
+# Optional Level 3 prototype — not deployed
+Same tested JS core, with an untested Google Apps Script V8 adapter. Executes trusted pre-reviewed plans under one script lock with allowed existing Main file IDs, durable journal, exact readback, per-bundle receipt and retry. Does NOT select or approve MR, run an LLM, accept agent calls, create files, or expose a public endpoint. Owner-only manual editor entry is the implemented scope. Level 2 SUBMIT_ONLY remains default.
+## Mandatory isolation gate
+Separate identities: service owner alone can edit Main context/, journal and merge-history; agents read Main and write only private branch/MR inbox. Do not share owner credential or inherited edit rights; audit parent/group ACL, other scripts, CLI/sync, old sessions. One Apps Script project is the only writer including recovery. Script lock cannot stop direct Drive edits or other scripts. isolationVerified is operator assertion, not proof. If identity isolation is impossible do not enable ENFORCED_SERVICE. No web app, triggers or anonymous access.
+## Disposable setup (not executed)
+1. Create isolated test workspace with initialized branch-v1 project and existing text Markdown targets. Stop old writers. Use owner-only approval folder/plan JSON file and service-owned receipt folder (existing merge-history). Pre-provision unique receipt-<bundleId>.md containing exactly the reserved marker; verify no historical receipt for same bundle via complete census. Never replay a Level 2 merged bundle. Slots are not verified receipts. Pre-provision slots/new domain files only in controlled maintenance, not concurrently with service; creation is out of prototype scope.
+2. Copy core.js and apps-script/Adapter.gs into one Apps Script V8 project. Use config.example.json for MEMORY_SERVICE_CONFIG script property with real IDs privately. Verify each parent/target ID and permission, approved plan and script owner, before setting enabled/isolationVerified. Archive completed old journal privately; initialize context/sync-journal.md with exact IDLE text below. Never reset pending work. Set project.md merge_mode ENFORCED_SERVICE only in controlled maintenance after isolation verified. Do not enable in production before disposable tests, real lock tests, permission bypass tests, response-loss tests and format compatibility.
+3. Trusted owner completes QUEUE/MERGE Gate, confirms older receipts, resolves TMP IDs and dependencies, reviews full plan against exact current project and files. Use plan.example.json; do not directly execute agent-written MR as approval. Run mergeApprovedPlan in script editor as owner. Core compares base and file content under lock, rejects stale input. If uncertain run recoverPendingMerge; never replace pending journal. Check resulting Main/receipt. Do not log raw plan/journal. Do not edit config, plan, folder or slot while execution active.
+4. Receipt is Markdown header plus JSON (projectId,bundleId,mrId,batchId,baseRevision,resultRevision,planDigest,targets,mapping,outcome). QUEUE recognizes format, verifies identity/history, ignores reserved slots; unknown format fails closed. Journal header plus JSON IDLE/PENDING/COMPLETED; pending contains full approved plan. Never run old Level 2 SYNC against service-mode project.
+5. Automatic MR approval/selection, remote authenticated invocation, new file creation, service migration tooling and production deployment remain backlog. Lock scope is a single script, storage not multi-file atomic; timeout or failure requires recovery before new merge. Real connector behavior is not established.
+## Exact initial text (terminal newline required)
+Journal:
+```
+# Service merge journal v1
+{"state":"IDLE"}
+```
+Receipt slot:
+```
+# Reserved service receipt — not merged
+```
+## Sandbox
+Run `node tests/service_core_sandbox.cjs`. Same core executed with mock storage/lock; no real Apps Script, GD, permission separation, external service or AI review tested. Mock digest returns canonical plan text; adapter uses SHA-256. Limit: 20 existing files, 200,000 plan characters; intentionally conservative. No real user data used.
