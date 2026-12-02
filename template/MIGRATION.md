@@ -5,3 +5,6 @@ GitHub 更新不等於 GD 已升級。舊版 session 可能仍直接寫 Main；�
 3. 建立私人 branches/、merge-requests/、merge-history/、conflicts/；新增 BRANCH/MERGE/SYNC/SERVICE/MIGRATION、journal（已有則保留並安全遷移），更新 README 對應的安裝規範/入口及 project 欄位：memory_protocol=branch-v1，merge_mode=SUBMIT_ONLY，sync_state=CLEAN，last_batch_id=None（若有舊歷史保留），template version/commit；保留資料 schema 與 ID。檔案按 ID 原地更新、核對所有路徑；不可用同名副本。
 4. 驗證一致性、入口不再直接寫 Main、分支資料夾與 ACL；更新 revision/時間及安裝版本一次並讀回。部分失敗保持明確未完成狀態；新舊代理人均不得在遷移中寫 Main。確認舊 session 重載新規範或停止；不能技術阻斷舊代理人時明示合作式風險。
 5. 後續普通研究只提交分支。需要合併時按 MERGE 設定受控工作時段；不預設自動升權。既有旅遊/研究資料不因 GitHub 發版而自動搬移。
+
+## 小版本補強
+由唯一協調寫者安裝 QUEUE.md、ARCHIVE.md 及更新的 AGENTS/BRANCH/MERGE/VALIDATION、版本資訊；不重建工作區，不清除分支、回執、映射或既有檔案 ID。未確認舊 session 已停且新版已讀回，不啟動 Main 合併。不要自動搬移或刪除任何歷史。

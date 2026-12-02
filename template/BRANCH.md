@@ -16,3 +16,6 @@
 
 ## 快照與跨批次識別補強
 每次讀 Main 前後核對 project ID、revision、sync_state、last_batch_id（no-op 也可能改 batch）及讀取目標的 file ID/version 或實際內容摘要；不一致則重讀或停止。無法取得可靠版本時重讀內容比對，僅為合作式偵測，不保證強一致性。已提交 bundle 各自使用唯一 bundle ID；即使同一 branch 開多批、counter 重置也不得重用 TMP ID。舊格式 TMP 引用保留原映射，不重新編號；新格式採 TMP-<branch-id>-<bundle-id>-<local-counter>。不可自動接受未經授權的外部 Main 改動；發現疑點回報，不自行覆寫。
+
+## Pending 接續
+按 QUEUE.md 先讀相關信封與最小必要 bundle；預設 10 個詳細 bundle，必要可增加。有限掃描標 PARTIAL，不推論不存在其他 MR；provisional overlay 不可冒充正式記憶。不要更新共享索引；已合併原件按 ARCHIVE.md 保留。

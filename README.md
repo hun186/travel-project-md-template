@@ -1,4 +1,4 @@
-# Travel Project Markdown Template — v0.3.1
+# Travel Project Markdown Template — v0.3.2
 跨 AI 代理人的長期旅遊研究與規劃記憶範本。延伸原專案的 current-state／memory／decisions／backlog 分流；GitHub 只保存通用模板，實際旅遊專案以 Google Drive (GD) 作為權威工作區。
 ## 一句話開始
 首次只需對有 GitHub／GD 存取能力的 AI 說：
@@ -30,3 +30,6 @@ GitHub 只放空白模板與明確虛構範例。GD 記憶資料夾限制為規�
 
 ## Sandbox regression
 Run `node tests/branch_protocol_sandbox.cjs` and `node tests/multifile_protocol_sandbox.cjs`. Results and limitations: [tests/README.md](tests/README.md), [tests/MULTIFILE.md](tests/MULTIFILE.md). Patch 0.3.1: per-file recovery, stable snapshot and bundle-scoped IDs. Existing GD requires controlled migration/reload; do not silently override installed rules.
+
+## Pending MR management (0.3.2)
+[QUEUE.md](template/QUEUE.md) specifies bounded discovery, provisional handoff and complete merge census; [ARCHIVE.md](template/ARCHIVE.md) specifies non-destructive logical archive. Run `node tests/pending_queue_sandbox.cjs`; [sandbox results](tests/QUEUE.md). No background scheduler, no live GD migration by repository update.

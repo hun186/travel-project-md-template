@@ -34,3 +34,6 @@
 - 濃縮、歸檔、索引重建同樣透過 MR 與 Merge Gate，不直接改 Main。保留未合併分支、證據與回執。
 ## 濃縮
 Current Focus 5–8 點、Recent Outcomes 最多10筆；任何 active 文件超過約200行或24KB，先按主題拆分/歸檔。不能丟失有效報價與訂單狀態、取消期限、未解風險、accepted backlog 或決策替代鏈；保留 archive 索引。一般任務不讀 archive。
+
+## Pending MR 與濃縮
+依 QUEUE.md 按需查相關 MR 信封、provisional overlay 與依賴，不預載全部分支；只有唯一合併者才完整巡檢、每筆重新 Gate、有限批次合併。局部掃描不得當成完整清單。依 ARCHIVE.md 做非破壞性邏輯歸檔；所有 Main 濃縮仍透過 MR。新版規範須已安全安裝，不混用舊直接寫入契約。

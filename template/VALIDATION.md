@@ -71,3 +71,19 @@
 | B34 | 授權在恢復前失效 | 不寫 Main，保留 journal |
 
 GitHub 根目錄 tests/ 為獨立沙箱參考模型；不等同 GD 實機驗收。
+
+## Pending MR／歸檔補強（GD 實機未執行）
+| ID | 情境 | 預期 |
+|---|---|---|
+| B35 | 大量 MR 積壓 | 每輪有限批次，未處理保留 |
+| B36 | 分頁未完或錯誤 | PARTIAL，不推論不存在、不合併 |
+| B37 | 清單在掃描期間變動 | 重新核對；不能確認則停止 |
+| B38 | 重複 MR 信封 | 同 bundle 去重；manifest 衝突阻擋 |
+| B39 | 回執歧義 | 阻擋依賴及歸檔 |
+| B40 | 依賴鏈 | 只在核實前序回執後候選 |
+| B41 | 跨對話 pending overlay | 標示來源及 provisional，不改 Main |
+| B42 | 舊 catalog | 不作合併授權；重驗來源 |
+| B43 | 已完成 bundle 歸檔 | 只邏輯標記，保留全部 IDs 及映射 |
+| B44 | 待合併／衝突／journal 未完成 | 不歸檔 |
+
+Sandbox reference model: `node tests/pending_queue_sandbox.cjs`；結果及限制見 GitHub tests/QUEUE.md，不等同實機驗收。
