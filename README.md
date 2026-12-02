@@ -1,4 +1,4 @@
-# Travel Project Markdown Template — v0.2.1
+# Travel Project Markdown Template — v0.3.0
 跨 AI 代理人的長期旅遊研究與規劃記憶範本。延伸原專案的 current-state／memory／decisions／backlog 分流；GitHub 只保存通用模板，實際旅遊專案以 Google Drive (GD) 作為權威工作區。
 ## 一句話開始
 首次只需對有 GitHub／GD 存取能力的 AI 說：
@@ -8,7 +8,7 @@
 > 請依 https://github.com/hun186/travel-project-md-template 接續我的旅遊專案：[GD URL]，幫我 [本輪目標]。
 
 首次使用或切換陌生代理人，完整 GitHub 網址為預設入口，而非選填；不假設代理人知道範本名稱。已定位的同一對話可簡稱「繼續規劃」。代理人應實際讀取 README 與 template/START.md，而非根據名稱猜測內容。若 GitHub 無法讀取，請使用者提供可存取的範本或授權；若 GD 無寫入能力，明示唯讀／待同步，不假裝初始化成功。
-代理人讀 [START.md](template/START.md)，自動判斷 NEW／RESUME／MIGRATION／READ_ONLY，按 [BOOTSTRAP.md](template/BOOTSTRAP.md) 初始化或定位既有記憶，按 [AGENTS.md](template/AGENTS.md) 執行任務並將有持久價值的成果自動寫回 GD、讀回驗證。資訊不足才詢問，已知資訊不重問。無須使用者記住檔名、SHA 或每次提醒同步。
+代理人讀 [START.md](template/START.md)，自動判斷 NEW／RESUME／MIGRATION／READ_ONLY，按 [BOOTSTRAP.md](template/BOOTSTRAP.md) 初始化或定位既有記憶，按 [AGENTS.md](template/AGENTS.md) 執行任務並將有持久價值的成果自動提交 GD 分支與 MR、讀回驗證。資訊不足才詢問，已知資訊不重問。無須使用者記住檔名、SHA 或每次提醒同步。
 分享目錄若可被其他人閱讀，代理人須將內部記憶另放私人 GD；用既有分享根 ID 反查，不在共享目錄公開私人入口。既有手冊及分享連結保留。
 ## 架構
 - template/AGENTS.md：唯一通用規則與讀取路由。
@@ -24,3 +24,6 @@ Codex 使用 AGENTS.md；Claude Code、Gemini CLI 可使用各自 Markdown 入�
 GitHub 只放空白模板與明確虛構範例。GD 記憶資料夾限制為規劃者可讀寫，親友分享資料另設權限；若父層共用導致無法限制，將 AgentContext 放在私人資料夾，project.md 記錄分享目錄連結。不得記錄護照、信用卡、訂房驗證碼、完整訂單識別碼、門鎖碼、電話、兒童姓名或真實付款資料。不得在未經授權時訂房、取消、付款、分享、修改權限或發送訊息。
 ## 來源
 設計參考 hun186/codex-project-md-template 的 main 版；保留原版的選擇性上下文、近期成果上限、穩定 ID、證據優先、最小變更與 backlog 閘門。本 repository 為旅遊用途獨立模板，不修改原開發模板。
+
+## Memory Branch & Auto-Merge（Level 2）
+[BRANCH.md](template/BRANCH.md) / [MERGE.md](template/MERGE.md) / [SYNC.md](template/SYNC.md)：多代理人並行提交不可變差異，不直接寫 context/。預設 SUBMIT_ONLY；只有確認唯一合併者才條件式合併，否則保留待合併 MR。分支保存與 Main 合併分開回報；不需每輪提醒。純 Markdown 不提供強制排他。[MIGRATION.md](template/MIGRATION.md) 指引舊 GD 升級，需停止舊寫者；GitHub 發版不會自動升級 GD。[SERVICE.md](template/SERVICE.md) 為選配 Level 3 設計，尚未實作。

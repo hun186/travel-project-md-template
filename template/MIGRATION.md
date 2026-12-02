@@ -1,0 +1,7 @@
+# MIGRATION — 既有 GD 工作區切換至分支協議 v1
+GitHub 更新不等於 GD 已升級。舊版 session 可能仍直接寫 Main；新代理人遇舊安裝版本必須提示停止舊寫者，不得以舊規則繼續直接寫 Main。未能安全升級時，僅研究並輸出可匯入差異（或在已安全建立的分支區提交），不宣稱同步。
+1. 使用者安排唯一初始化/遷移寫者並暫停所有舊 session、CLI、手動及其他 Main 寫者；無法確認則延後遷移。首次初始化也需一個協調者，避免重名工作區；Drive 不提供原子建立唯一名稱。
+2. 盤點 project ID、revision、檔 ID、現有規範、舊 journal；先恢復未完成舊批次或停止，備份規範與必要記錄（私人）。不覆蓋資料、不改既有 ID、分享權限、訂房或研究結論。
+3. 建立私人 branches/、merge-requests/、merge-history/、conflicts/；新增 BRANCH/MERGE/SYNC/SERVICE/MIGRATION、journal（已有則保留並安全遷移），更新 README 對應的安裝規範/入口及 project 欄位：memory_protocol=branch-v1，merge_mode=SUBMIT_ONLY，sync_state=CLEAN，last_batch_id=None（若有舊歷史保留），template version/commit；保留資料 schema 與 ID。檔案按 ID 原地更新、核對所有路徑；不可用同名副本。
+4. 驗證一致性、入口不再直接寫 Main、分支資料夾與 ACL；更新 revision/時間及安裝版本一次並讀回。部分失敗保持明確未完成狀態；新舊代理人均不得在遷移中寫 Main。確認舊 session 重載新規範或停止；不能技術阻斷舊代理人時明示合作式風險。
+5. 後續普通研究只提交分支。需要合併時按 MERGE 設定受控工作時段；不預設自動升權。既有旅遊/研究資料不因 GitHub 發版而自動搬移。

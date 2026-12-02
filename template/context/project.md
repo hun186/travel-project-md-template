@@ -1,9 +1,13 @@
 # Project Profile (current state)
 - schema_version: 0.1.0
-- template_version: 0.2.1
+- template_version: 0.3.0
 - status: UNINITIALIZED
 - project_id: Unknown
 - revision: 0
+- memory_protocol: branch-v1
+- merge_mode: SUBMIT_ONLY
+- sync_state: CLEAN
+- last_batch_id: None
 - last_updated: Unknown (ISO 8601 with offset)
 - template_commit: Unknown
 - GD root folder ID / URL: Unknown (user-facing entry)

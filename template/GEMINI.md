@@ -1,5 +1,4 @@
-# Gemini CLI entry
+# Gemini CLI / web entry
 @AGENTS.md
 
-Follow the shared context/ routing; do not duplicate project state in Gemini-specific memory. If using Gemini web or imports are unavailable, explicitly read AGENTS.md from the authorized GD workspace. Verify actual read/write access.
-For natural-language launch or workspace discovery, follow START.md. Persist durable changes to the authorized Google Drive Markdown workspace automatically and verify readback under AGENTS.md; never require the user to repeat the persistence instruction.
+Read START.md, BRANCH.md and MERGE.md explicitly if imports unavailable. Authorized GD is authoritative; auto-submit isolated bundles/MRs with readback. Never write Main directly; SUBMIT_ONLY unless MERGE Gate permits unique merger. Do not assume GD write access.

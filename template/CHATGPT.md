@@ -1,3 +1,2 @@
-# ChatGPT / browser agent entry
-接受自然語言：「我預計 [日期] 去 [目的地] 旅遊，請先閱讀 https://github.com/hun186/travel-project-md-template 的 README，依範本進行旅遊研究與持久化。我的 Google Drive 資料夾網址是 [GD URL]。」或「請依 https://github.com/hun186/travel-project-md-template 接續我的旅遊專案：[GD URL]，幫我 [本輪目標]。」
-首次或切換陌生代理人須以完整 repo URL 定位，不假設名稱已知；無法定位才詢問 URL。先讀取 repo 的 README 與 START.md（或既有 AgentContext/START.md），依其規則定位／初始化；再讀 AGENTS.md、context/project.md、context/memory.md，按任務選讀。不要要求使用者重述讀取／同步指令。每次有持久變更，依 AGENTS.md 自動寫回 GD 並讀回驗證。工具缺權限時如實交代、提供待同步差異；不假裝同步，不以對話記憶取代 GD。
+# ChatGPT / browser entry
+Read repository README, START.md, AGENTS.md, BRANCH.md, MERGE.md. Use authorized GD only. Automatically submit and read back isolated bundles/MRs; never write Main directly. Default SUBMIT_ONLY; merge only via verified MERGE Gate. Vendor memory not authoritative. If unavailable report pending diff.

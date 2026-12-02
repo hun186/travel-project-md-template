@@ -11,7 +11,10 @@
 ## 定位與模式判斷
 - 接到私人 AgentContext 或其 project.md：檢查 ID、讀 project 與 memory，核對既有分享根，RESUME。
 - 接到分享根／普通旅遊根：先列表檢查內部 AgentContext；並以授權 Drive 搜尋已存在的私人工作區（推薦名稱 AgentContext--<完整分享根 folder ID>；兼容舊名稱，以 project.md 的分享根 ID 精確驗證）。不掃描無關文件。名稱相同、日期相似不代表同一專案；多個匹配、權限不足、無法排除舊工作區時先請使用者提供私人入口，不能盲建副本。
-- 只有已確認不存在且具備寫入權限才 NEW；依 BOOTSTRAP.md 建立，檢查私人權限。已有舊版則 RESUME；只有需要升級且不覆寫專案資料時做 MIGRATION，記錄來源版本及差異；重大 schema 變更須確認。可讀但不可寫為 READ_ONLY，仍可研究並輸出待同步差異。
+- 只有已確認不存在且具備寫入權限才 NEW；依 BOOTSTRAP.md 建立，檢查私人權限。已有舊版則 RESUME；只有需要升級且不覆寫專案資料時做 MIGRATION，記錄來源版本及差異；重大 schema 變更須確認。可讀但無法建立分支為 READ_ONLY，仍可研究並輸出待同步差異。
 - 共享根可能是知道連結即可讀；不在該根留下私人工作區 URL/ID 或內部資料。私人目錄 project.md 保存公開分享根 ID，供授權代理人以 ID 反查。若無法安全發現私人入口，可要求使用者貼私人目錄網址，不要求公開權限。
 ## 啟動後
-實際取得指定或預設分支的版本 SHA（新專案用當時可讀最新 main；既有使用已安裝版本，不能靜默覆蓋）。按 BOOTSTRAP.md 或 AGENTS.md 工作；用一句簡短狀態交代 project ID、revision、模式及是否可寫入。完成有持久價值的工作後自動執行 AGENTS.md 的 GD 寫回、讀回與同步報告，不需要使用者再次提醒。純讀取且無新資訊不增加 revision。
+實際取得指定或預設分支的版本 SHA（新專案用當時可讀最新 main；既有使用已安裝版本，不能靜默覆蓋）。按 BOOTSTRAP.md 或 AGENTS.md 工作；用一句簡短狀態交代 project ID、revision、模式及是否可寫入。完成有持久價值的工作後自動依 BRANCH 提交與讀回、按 MERGE 判斷能否合併，不需要使用者再次提醒。純讀取且無新資訊不增加 revision。
+
+## 分支協議啟動閘門（優先於舊版直接寫入）
+檢查已安裝 memory_protocol=branch-v1；未安裝時按 MIGRATION 安全升級，不直接寫舊 Main。NEW 與 MIGRATION 均需唯一協調寫者，不能排除並行初始化或舊 session 寫入便停止。RESUME 預設 SUBMIT_ONLY；只要能建立及讀回分支可正常研究，即使不能原地更新 Main。讀前後驗證 Main CLEAN/revision；遇未完成同步按 BRANCH/MERGE 處理，不由一般代理人修復 Main。回報 branch/MR 狀態與 Main revision。

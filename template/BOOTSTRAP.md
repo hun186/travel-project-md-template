@@ -11,4 +11,7 @@
 7. 切換代理人時只需同一 GD 入口連結與本輪目標；新代理人應回報 project ID/revision/current focus 後繼續。CLI 可用同步或下載後的 AgentContext 目錄，寫回前必須重讀 GD；離線副本不是另一個真相來源。
 ## 再次啟動
 「接續這個旅遊專案：[GD URL]，幫我 [本輪目標]。」
-依 START.md 自動定位，讀 AGENTS.md、project.md、memory.md。日常同步是 AGENTS.md 的必要步驟，不是可選服務。
+依 START.md 自動定位，讀 AGENTS.md、project.md、memory.md。日常分支提交是 AGENTS.md 的必要步驟，不是可選服務。
+
+## branch-v1 初始化／升級閘門（優先）
+初始化與遷移必須先確認唯一協調寫者，停止舊版 Main 寫者；不能確認就不建立或更新 Main。依 MIGRATION.md 建立私人分支及 MR/回執/衝突目錄、設定 memory_protocol=branch-v1、merge_mode=SUBMIT_ONLY、sync_state=CLEAN；讀回驗證後才 INITIALIZED。保留原有資料 schema、正式 ID、權限；舊 journal 未完成先由受控寫者恢復。日常研究不走初始化路徑，不改 Main，只依 BRANCH 提交。MERGE Gate 是唯一日常 Main 更新入口。
