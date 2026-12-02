@@ -1,0 +1,27 @@
+name: Memory protocol sandbox
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  sandbox:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Verify Node runtime
+        run: |
+          node --version
+          node -e 'if (Number(process.versions.node.split(".")[0]) < 18) process.exit(1)'
+      - name: Branch protocol
+        run: node tests/branch_protocol_sandbox.cjs
+      - name: Multi-file recovery
+        run: node tests/multifile_protocol_sandbox.cjs
+      - name: Pending MR and archive
+        run: node tests/pending_queue_sandbox.cjs
