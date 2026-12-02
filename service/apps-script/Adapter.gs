@@ -51,6 +51,5 @@ function prepareStructuredProposal(){
 }
 function mergeApprovedProposal(){
   const c=serviceConfig_(),s=serviceStore_(c);
-  const p=verifyApprovedProposal(privateJson_(c.approvedProposalFileId,c.approvalFolderId),v=>s.digest(v));
-  return MemoryMergeService(s,c,p);
+  return ExecuteApprovedProposal(s,c,()=>privateJson_(c.approvedProposalFileId,c.approvalFolderId),()=>privateJson_(c.plannerInputFileId,c.approvalFolderId));
 }

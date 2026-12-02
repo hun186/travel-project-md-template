@@ -23,3 +23,6 @@ Run `node tests/service_core_sandbox.cjs`. Same core executed with mock storage/
 
 ## Structured proposal option
 Install planner.js as third .gs source to enable owner-only prepareStructuredProposal and mergeApprovedProposal. See [PLANNER.md](PLANNER.md). These do not perform automatic MR discovery or approval; the old manual trusted plan entry remains. No deployment.
+
+## Integrated structured execution
+Copy orchestrator.js as fourth .gs file when using the structured option. Fresh owner-verified planner input and unchanged approval are checked under the same core lock before starting a new journal; untouched registry bytes also checked. See PLANNER.md. Run `node tests/integration_sandbox.cjs`. Real catalog collection/ACL still unimplemented; manual plan path unchanged. No service deployment.

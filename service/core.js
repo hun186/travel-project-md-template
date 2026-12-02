@@ -1,5 +1,5 @@
 // Optional service prototype; trusted adapter supplies lock and durable storage.
-function MemoryMergeService(store,cfg,requested){
+function MemoryMergeService(store,cfg,requested,preflight){
  "use strict";
  const req=(v,e)=>{if(!v)throw Error(e);};
  const id=v=>typeof v==="string"&&/^[A-Za-z0-9_-]{1,128}$/.test(v);
@@ -57,6 +57,7 @@ function MemoryMergeService(store,cfg,requested){
     return {status:"ALREADY_MERGED",receipt:r};
    }
    req(read(cfg.projectFileId)===v.base,"STALE_PROJECT");assertTargets(p,"before");
+   if(preflight!==undefined){req(typeof preflight==="function","BAD_PREFLIGHT");preflight(p);req(read(cfg.projectFileId)===v.base,"STALE_PROJECT");assertTargets(p,"before");}
    j={state:"PENDING",plan:p,digest:v.digest,slot:v.slot};journal(j);
   }else req(j.digest===v.digest&&j.slot===v.slot,"RECOVERY_PLAN_CHANGED");
   let current=read(cfg.projectFileId);

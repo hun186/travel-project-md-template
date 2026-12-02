@@ -29,3 +29,5 @@ jobs:
         run: node tests/service_core_sandbox.cjs
       - name: Structured planner
         run: node tests/planner_sandbox.cjs
+      - name: Structured merge integration
+        run: node tests/integration_sandbox.cjs
