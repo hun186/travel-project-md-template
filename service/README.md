@@ -20,3 +20,6 @@ Receipt slot:
 ```
 ## Sandbox
 Run `node tests/service_core_sandbox.cjs`. Same core executed with mock storage/lock; no real Apps Script, GD, permission separation, external service or AI review tested. Mock digest returns canonical plan text; adapter uses SHA-256. Limit: 20 existing files, 200,000 plan characters; intentionally conservative. No real user data used.
+
+## Structured proposal option
+Install planner.js as third .gs source to enable owner-only prepareStructuredProposal and mergeApprovedProposal. See [PLANNER.md](PLANNER.md). These do not perform automatic MR discovery or approval; the old manual trusted plan entry remains. No deployment.

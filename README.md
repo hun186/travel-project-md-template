@@ -1,4 +1,4 @@
-# Travel Project Markdown Template — v0.3.3
+# Travel Project Markdown Template — v0.3.4
 跨 AI 代理人的長期旅遊研究與規劃記憶範本。延伸原專案的 current-state／memory／decisions／backlog 分流；GitHub 只保存通用模板，實際旅遊專案以 Google Drive (GD) 作為權威工作區。
 ## 一句話開始
 首次只需對有 GitHub／GD 存取能力的 AI 說：
@@ -36,3 +36,6 @@ Run `node tests/branch_protocol_sandbox.cjs` and `node tests/multifile_protocol_
 
 ## Optional Level 3 prototype (0.3.3)
 [service/README.md](service/README.md): approved-plan execution, Apps Script adapter, lock/journal/readback/receipt. Owner-only manual entry, no automatic MR approval or deployment. Default SUBMIT_ONLY unchanged. Run `node tests/service_core_sandbox.cjs`; [sandbox report](tests/SERVICE.md). Actual GD ACL/lock/runtime validation required before enabling.
+
+## Structured merge proposals (0.3.4)
+[Planner](service/PLANNER.md): restricted deterministic table-row proposal, explicit owner approval digest, no automatic semantic approval. Run `node tests/planner_sandbox.cjs`. Default SUBMIT_ONLY unchanged.

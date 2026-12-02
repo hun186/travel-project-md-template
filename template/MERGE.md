@@ -20,3 +20,6 @@
 
 ## Service prototype compatibility
 ENFORCED_SERVICE 僅在部署驗證後啟用。普通代理人只提交 MR，不可直接走 SYNC；可信 owner 完成 Gate、核實歷史回執、審核 plan，交唯一服務核心執行。原型未自動選 MR、未部署。既有檔案更新以外（新檔/遷移）須另受控維護。
+
+## Structured proposal option
+已核實 READY bundle 可由受限 planner 產出 REVIEW_REQUIRED，不能代替 Merge Gate。完整 snapshot/catalog、ID registry 及 owner 核准摘要均須核對；不支援的表格／操作走可信人工 plan 或停留 Pending。禁止把代理人自述 approval 當授權。

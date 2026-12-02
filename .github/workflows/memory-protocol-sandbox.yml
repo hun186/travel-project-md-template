@@ -27,3 +27,5 @@ jobs:
         run: node tests/pending_queue_sandbox.cjs
       - name: Optional service core
         run: node tests/service_core_sandbox.cjs
+      - name: Structured planner
+        run: node tests/planner_sandbox.cjs

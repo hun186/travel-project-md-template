@@ -1,3 +1,5 @@
 # SERVICE — 選配 Level 3 原型（未部署）
 Level 2 預設 SUBMIT_ONLY；SINGLE_WRITER 依人員協調，不提供強制排他。Google Apps Script LockService 只能序列化同一 script 的執行，不能阻擋直接 Drive API 寫入；不把鎖當 ACL。
 GitHub 根目錄 service/ 提供受信任 owner 審查後的 plan 執行核心與 Apps Script adapter；只更新已存在且 allowlist 的 Main 檔案及預先建立的唯一 receipt slot。沒有 agent-callable endpoint、排程、自動語意審查或自動建檔。依 service/README.md 先在隔離測試工作區驗證 ACL、真正 script lock、Drive 行為及舊寫者旁路；未驗證不得切換 ENFORCED_SERVICE。服務 owner 和一般代理人必須使用不同寫入身分、實際限制 Main 權限；若不能隔離便維持 SUBMIT_ONLY。未部署、未實機驗證。
+
+Level 3B: service/PLANNER.md 定義受限結構化提案及 owner 核准封套；只有可信 owner 審查後可執行。未實作自動 GD 巡檢、語意審查或代理人呼叫端點，未部署。

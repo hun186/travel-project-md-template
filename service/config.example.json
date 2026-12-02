@@ -12,5 +12,7 @@
   "targets": {
     "context/evidence.md": "REPLACE",
     "context/memory.md": "REPLACE"
-  }
+  },
+  "plannerInputFileId": "REPLACE",
+  "approvedProposalFileId": "REPLACE"
 }

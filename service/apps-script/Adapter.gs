@@ -37,3 +37,20 @@ function mergeApprovedPlan(){
   return MemoryMergeService(serviceStore_(c),c,JSON.parse(f.getBlob().getDataAsString("UTF-8")));
 }
 function recoverPendingMerge(){const c=serviceConfig_();return MemoryMergeService(serviceStore_(c),c,null);}
+
+// Owner-only private input. The owner must verify the census and snapshot before preparing.
+function privateJson_(id,parent){
+  if(!id||!parent)throw Error("PRIVATE_INPUT_CONFIG");
+  const f=DriveApp.getFileById(id),ps=f.getParents();
+  if(f.isTrashed()||!ps.hasNext()||ps.next().getId()!==parent||ps.hasNext())throw Error("PRIVATE_INPUT_SCOPE");
+  return JSON.parse(f.getBlob().getDataAsString("UTF-8"));
+}
+function prepareStructuredProposal(){
+  const c=serviceConfig_(),s=serviceStore_(c);
+  return buildMergeProposal(privateJson_(c.plannerInputFileId,c.approvalFolderId),v=>s.digest(v));
+}
+function mergeApprovedProposal(){
+  const c=serviceConfig_(),s=serviceStore_(c);
+  const p=verifyApprovedProposal(privateJson_(c.approvedProposalFileId,c.approvalFolderId),v=>s.digest(v));
+  return MemoryMergeService(s,c,p);
+}
