@@ -18,3 +18,5 @@
 
 ## 分支協議啟動閘門（優先於舊版直接寫入）
 檢查已安裝 memory_protocol=branch-v1；未安裝時按 MIGRATION 安全升級，不直接寫舊 Main。NEW 與 MIGRATION 均需唯一協調寫者，不能排除並行初始化或舊 session 寫入便停止。RESUME 預設 SUBMIT_ONLY；只要能建立及讀回分支可正常研究，即使不能原地更新 Main。讀前後驗證 Main CLEAN/revision；遇未完成同步按 BRANCH/MERGE 處理，不由一般代理人修復 Main。回報 branch/MR 狀態與 Main revision。
+
+選配 Level 3 服務不是 NEW/RESUME 的前提；普通代理人不得因讀到新版 GitHub 就安裝或啟用服務。已啟用服務的工作區僅由 owner 執行維護及 journal 恢復；未確認則保留待合併。

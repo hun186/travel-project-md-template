@@ -44,3 +44,6 @@ Install provider.js as ninth .gs source; [PROVIDER.md](PROVIDER.md) describes fi
 
 ## Optional integrated review batch
 Install smart_batch.js as tenth .gs source; see [SMART_BATCH.md](SMART_BATCH.md). Exact review cache, durable reservation, bounded calls, manual attestation and conditional execution. Disabled by default; not deployed.
+
+## Release readiness
+[RELEASE_GATE.md](RELEASE_GATE.md) records fixed authorization/configuration/cache issues and remaining P0 live deployment blockers. No production readiness claim.

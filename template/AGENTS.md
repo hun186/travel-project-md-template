@@ -37,3 +37,6 @@ Current Focus 5–8 點、Recent Outcomes 最多10筆；任何 active 文件超�
 
 ## Pending MR 與濃縮
 依 QUEUE.md 按需查相關 MR 信封、provisional overlay 與依賴，不預載全部分支；只有唯一合併者才完整巡檢、每筆重新 Gate、有限批次合併。局部掃描不得當成完整清單。依 ARCHIVE.md 做非破壞性邏輯歸檔；所有 Main 濃縮仍透過 MR。新版規範須已安全安裝，不混用舊直接寫入契約。
+
+## 選配服務的權限界線
+一般研究代理人不得自行啟用 ENFORCED_SERVICE、呼叫 owner-only 入口、改 ACL 或修復 pending journal。預設免部署 SUBMIT_ONLY；未完成實機安全驗收不得自動升級。現行已安裝版本及短提詞不變。

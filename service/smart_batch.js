@@ -20,7 +20,7 @@ function ReviewSlotJob(io,readContext,callProvider,evaluate,allowCall){
  const initial=locked(()=>{
   const c=readContext(),key=contextKey(c),slot=io.readSlot();
   need(slot?.format==="review-slot-v1","REVIEW_SLOT_FORMAT");
-  if(slot.state==="COMPLETE"){need(equal(slot.key,key)&&slot.resultDigest===hash(slot.result),"REVIEW_SLOT_STALE");return {cached:checkResult(c,slot.result),context:c,key};}
+  if(slot.state==="COMPLETE"){need(Number.isSafeInteger(slot.reservedAt)&&Number.isSafeInteger(slot.completedAt)&&slot.reservedAt>=0&&slot.completedAt>=slot.reservedAt&&slot.completedAt<=io.now(),"REVIEW_SLOT_TIME");need(equal(slot.key,key)&&slot.resultDigest===hash(slot.result),"REVIEW_SLOT_STALE");return {cached:checkResult(c,slot.result),context:c,key};}
   if(slot.state==="RESERVED")return {blocked:true};
   need(equal(slot,empty),"REVIEW_SLOT_STATE");
   return {context:c,key};
@@ -68,7 +68,7 @@ function RunReviewMergeBatch(io,opt){
   let state;try{state=io.readState();}catch{return finish("SCAN_FAILED");}
   if(state?.status==="BUSY")return finish("BUSY");
   const c=state?.scan?.catalog,s=state?.snapshot;
-  if(!c||!s||c.projectId!==projectId||s.projectId!==projectId||c.revision!==s.revision||state.scan.projectText!==s.projectText||!c.complete||!c.stable||!c.journalClean||!Array.isArray(c.entries)||!Array.isArray(c.receipts)||!state.scan.selectedBundles)return finish("UNVERIFIED_STATE");
+  if(!c||!s||c.projectId!==projectId||s.projectId!==projectId||c.revision!==s.revision||state.scan.projectText!==s.projectText||c.complete!==true||c.stable!==true||c.journalClean!==true||!Array.isArray(c.entries)||!Array.isArray(c.receipts)||!state.scan.selectedBundles)return finish("UNVERIFIED_STATE");
   const ids=c.entries.map(e=>e.bundleId);if(ids.some(k=>!id(k))||new Set(ids).size!==ids.length)return finish("AMBIGUOUS_CATALOG");
   if(previous){const rr=c.receipts.filter(r=>r.bundleId===previous.bundleId);if(rr.length!==1||rr[0].verified!==true||rr[0].projectId!==projectId||rr[0].resultRevision!==previous.resultRevision||rr[0].planDigest!==previous.planDigest||c.revision<previous.resultRevision)return finish("RECEIPT_RECHECK_FAILED");previous=null;}
   const rank=k=>{const n=priority.indexOf(k);return n<0?priority.length:n;};

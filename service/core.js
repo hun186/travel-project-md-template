@@ -57,6 +57,7 @@ function MemoryMergeService(store,cfg,requested,preflight){
     req(field(c,"project_id")===cfg.projectId&&field(c,"sync_state")==="CLEAN"&&/^(0|[1-9]\d*)$/.test(field(c,"revision"))&&Number(field(c,"revision"))>=r.resultRevision,"RECEIPT_STATE_CONFLICT");
     return {status:"ALREADY_MERGED",receipt:r};
    }
+   req(p.authorization===undefined||typeof preflight==="function","CONDITIONAL_PREFLIGHT_REQUIRED");
    req(read(cfg.projectFileId)===v.base,"STALE_PROJECT");assertTargets(p,"before");
    if(preflight!==undefined){req(typeof preflight==="function","BAD_PREFLIGHT");preflight(p);req(read(cfg.projectFileId)===v.base,"STALE_PROJECT");assertTargets(p,"before");}
    j={state:"PENDING",plan:p,digest:v.digest,slot:v.slot};journal(j);

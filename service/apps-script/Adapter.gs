@@ -3,7 +3,7 @@
 function serviceConfig_(){
   const raw=PropertiesService.getScriptProperties().getProperty("MEMORY_SERVICE_CONFIG");
   if(!raw)throw Error("CONFIG_MISSING");
-  const c=JSON.parse(raw);if(c.enabled!==true||c.isolationVerified!==true)throw Error("SERVICE_DISABLED");return c;
+  const c=JSON.parse(raw);if(c.enabled!==true||c.isolationVerified!==true)throw Error("SERVICE_DISABLED");return ValidateMemoryServiceConfig(c);
 }
 function serviceStore_(c){
   const lock=LockService.getScriptLock();
@@ -34,7 +34,7 @@ function serviceStore_(c){
 function mergeApprovedPlan(){
   const c=serviceConfig_(),f=DriveApp.getFileById(c.approvedPlanFileId),ps=f.getParents();
   if(f.isTrashed()||!ps.hasNext()||ps.next().getId()!==c.approvalFolderId||ps.hasNext())throw Error("APPROVAL_SCOPE");
-  return MemoryMergeService(serviceStore_(c),c,JSON.parse(f.getBlob().getDataAsString("UTF-8")));
+  return MemoryMergeService(serviceStore_(c),c,ValidateManualMemoryPlan(JSON.parse(f.getBlob().getDataAsString("UTF-8"))));
 }
 function recoverPendingMerge(){const c=serviceConfig_();return MemoryMergeService(serviceStore_(c),c,null);}
 
@@ -244,7 +244,9 @@ function runSmartMemoryBatchOwner(){
     const key={projectId:pc.packet.request.projectId,bundleId:k,requestDigest:pc.packet.requestDigest,providerDigest:hash(pc.provider),consentDigest:hash(pc.consent)};
     if(v.state!=="COMPLETE"||v.format!=="review-slot-v1"||!same(v.key,key)||v.resultDigest!==hash(v.result)||!same(v.result,result))throw Error("SMART_CACHE_CHANGED");
     if(!job(k).attestationFileId)throw Error("SMART_ATTESTATION_REQUIRED");
-    return {input:x.input,policy:privateJson_(c.autoMerge.policyFileId,c.approvalFolderId),reviewPolicy:pc.policy,sources:x.sources,response:v.result.response,attestation:privateJson_(job(k).attestationFileId,c.approvalFolderId)};
+    const policy=privateJson_(c.autoMerge.policyFileId,c.approvalFolderId),attestation=privateJson_(job(k).attestationFileId,c.approvalFolderId);
+    ValidateCachedReviewAge(v,policy,attestation,Date.now());
+    return {input:x.input,policy,reviewPolicy:pc.policy,sources:x.sources,response:v.result.response,attestation};
   }
   const api=conditionalMemoryApi_(),clock=()=>Date.now();
   const io={
@@ -270,4 +272,62 @@ function runSmartMemoryBatchOwner(){
     },clock,api)
   };
   return RunReviewMergeBatch(io,{projectId:c.projectId,maxAttempts:q.maxAttempts,maxMerges:q.maxMerges,maxCalls:q.maxCalls,maxMillis:q.maxMillis,priority:q.priority});
+}
+
+// Pure configuration and audit guards; no Drive calls.
+function ValidateMemoryServiceConfig(c){
+ const need=(v,e)=>{if(!v)throw Error(e);},id=x=>typeof x==="string"&&/^[A-Za-z0-9_-]{1,128}$/.test(x)&&x!=="REPLACE",obj=x=>x&&typeof x==="object"&&!Array.isArray(x);
+ need(obj(c)&&c.enabled===true&&c.isolationVerified===true&&id(c.projectId)&&obj(c.targets),"SERVICE_CONFIG");
+ const roles=new Map();
+ function add(value,role){need(id(value),"CONFIG_ID_"+role);need(!roles.has(value),"CONFIG_ROLE_ALIAS");roles.set(value,role);}
+ function optional(value,role){if(value!==undefined&&value!==null&&value!==""&&value!=="REPLACE")add(value,role);}
+ for(const k of ["projectFileId","journalFileId","contextFolderId","receiptFolderId","approvalFolderId"])add(c[k],k);
+ optional(c.domainFolderId,"domainFolderId");
+ for(const [path,value] of Object.entries(c.targets)){
+  need(/^context\/(?:domain\/)?[a-z0-9][a-z0-9_-]*\.md$/.test(path)&&!["context/project.md","context/sync-journal.md"].includes(path),"CONFIG_TARGET_PATH");
+  if(path.startsWith("context/domain/"))need(id(c.domainFolderId),"CONFIG_DOMAIN");
+  add(value,"target");
+ }
+ for(const k of ["approvedPlanFileId","plannerInputFileId","approvedProposalFileId"])optional(c[k],k);
+ if(c.catalog?.enabled===true){
+  need(obj(c.catalog.folders)&&c.catalog.folders.receipt===c.receiptFolderId,"CONFIG_RECEIPT_ROOT");
+  add(c.catalog.workspaceId,"workspace");
+  for(const k of ["mr","conflict","branches"])add(c.catalog.folders[k],k);
+ }
+ if(c.batch?.enabled===true){
+  need(c.catalog?.enabled===true&&obj(c.batch.approvalFiles),"CONFIG_BATCH");
+  add(c.batch.registryFileId,"registry");
+  for(const value of Object.values(c.batch.approvalFiles))add(value,"batchApproval");
+ }
+ if(c.review?.enabled===true){
+  for(const k of ["policyFileId","sourcesFileId","responseFileId"])add(c.review[k],"review_"+k);
+ }
+ if(c.autoMerge?.enabled===true){
+  need(c.catalog?.enabled===true&&c.review?.enabled===true,"CONFIG_AUTO_DEP");
+  for(const k of ["policyFileId","attestationFileId"])add(c.autoMerge[k],"auto_"+k);
+ }
+ if(c.reviewProvider?.enabled===true){
+  need(c.catalog?.enabled===true&&c.review?.enabled===true,"CONFIG_PROVIDER_DEP");
+  for(const k of ["providerFileId","consentFileId"])add(c.reviewProvider[k],"provider_"+k);
+ }
+ if(c.smartBatch?.enabled===true){
+  need(c.batch?.enabled===true&&c.autoMerge?.enabled===true&&c.reviewProvider?.enabled===true&&obj(c.smartBatch.jobs),"CONFIG_SMART_DEP");
+  for(const [k,j] of Object.entries(c.smartBatch.jobs)){
+   need(id(k)&&obj(j),"CONFIG_SMART_JOB");
+   for(const field of ["sourcesFileId","consentFileId","slotFileId"])add(j[field],"smart_"+field);
+   if(j.attestationFileId!==undefined)add(j.attestationFileId,"smart_attestation");
+  }
+ }
+ return c;
+}
+function ValidateCachedReviewAge(slot,policy,attestation,now){
+ const need=(v,e)=>{if(!v)throw Error(e);};
+ need(slot?.state==="COMPLETE"&&Number.isSafeInteger(slot.reservedAt)&&Number.isSafeInteger(slot.completedAt)&&Number.isSafeInteger(now)&&slot.reservedAt>=0&&slot.reservedAt<=slot.completedAt&&slot.completedAt<=now,"SMART_CACHE_TIME");
+ need(Number.isSafeInteger(policy?.maxReviewAgeSeconds)&&policy.maxReviewAgeSeconds>=1&&policy.maxReviewAgeSeconds<=86400&&now-slot.completedAt<=policy.maxReviewAgeSeconds*1000,"SMART_CACHE_EXPIRED");
+ const reviewed=Date.parse(attestation?.reviewedAt);
+ need(Number.isFinite(reviewed)&&reviewed>=slot.completedAt&&reviewed<=now,"SMART_ATTESTATION_TIME");
+}
+function ValidateManualMemoryPlan(plan){
+ if(!plan||typeof plan!=="object"||Array.isArray(plan)||Object.prototype.hasOwnProperty.call(plan,"authorization"))throw Error("MANUAL_PLAN_AUTHORIZATION");
+ return plan;
 }

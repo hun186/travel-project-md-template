@@ -95,3 +95,6 @@ Sandbox reference model: `node tests/pending_queue_sandbox.cjs`；結果及限�
 - S04: no public endpoint, private approved plan, allowlisted ID/parent, old writer bypass blocked by ACL.
 - S05: legacy/service receipt and journal compatibility, controlled migration.
 Sandbox: `node tests/service_core_sandbox.cjs` (mock lock/storage only); not live PASS.
+
+## Release gate (Level 3 未實機驗收)
+見 GitHub service/RELEASE_GATE.md；配置角色隔離、條件核准旁路及 cache freshness 沙箱檢查，不代表 ACL 或實際 Apps Script 通過。舊版格式不自動遷移。
