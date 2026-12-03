@@ -51,5 +51,10 @@
     "enabled": false,
     "policyFileId": "REPLACE",
     "attestationFileId": "REPLACE"
+  },
+  "reviewProvider": {
+    "enabled": false,
+    "providerFileId": "REPLACE",
+    "consentFileId": "REPLACE"
   }
 }

@@ -38,3 +38,6 @@ Install review.js as seventh .gs source. [REVIEW.md](REVIEW.md) and [REVIEW_PROM
 
 ## Optional conditional evidence append
 Install auto_merge.js as eighth .gs source. [AUTO_MERGE.md](AUTO_MERGE.md): explicit owner policy + per-MR trusted attestation + advisory review + lock-time verification. No unattended batch, actual model or deployment. Default disabled.
+
+## Optional API reviewer
+Install provider.js as ninth .gs source; [PROVIDER.md](PROVIDER.md) describes fixed endpoints, explicit per-packet export consent, key storage and advisory output. Manual no-key path remains. Default disabled; no live calls or deployment.

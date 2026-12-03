@@ -31,3 +31,5 @@ ENFORCED_SERVICE 僅在部署驗證後啟用。普通代理人只提交 MR，不
 選配語意 Review 可協助可信 owner 審查；不得把模型 PASS 當授權。證據新增低風險僅候選，決策／訂房／付款與未知領域高風險仍需 owner；衝突、來源不足、過期審查應停止或重審。現版為 advisory，不取代原 Gate 或核准封套。
 
 選配條件式合併僅在已驗證服務及 owner 明確政策下允許 evidence append，且來源、審查及 attestation 全部綁定當前提案。模型 PASS 不提供授權；高風險或過期政策停止。已開始交易依 journal 恢復，不當新授權。既有人工 Gate 不變。
+
+選配 API Reviewer 仍遵守資料外傳授權、來源及 owner 核准；不得把 API PASS 或 provider 名稱當獨立身分證明。外部請求後重驗快照與 consent；變動則丟棄結果，不自動重試。

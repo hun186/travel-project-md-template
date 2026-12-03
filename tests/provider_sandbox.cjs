@@ -1,0 +1,51 @@
+const {createHash}=require('node:crypto');
+const {ReviewProviderCall,RunProviderReview}=require('../service/provider.js');
+const review=require('../service/review.js'),planner=require('../service/planner.js');
+function runProviderTests(call,run,review,planner,digest){
+ const ok=(v,m="assertion")=>{if(!v)throw Error(m);},copy=x=>JSON.parse(JSON.stringify(x)),canon=x=>JSON.stringify((function sort(v){return Array.isArray(v)?v.map(sort):v&&typeof v==="object"?Object.fromEntries(Object.keys(v).sort().map(k=>[k,sort(v[k])])):v;})(x)),hash=x=>digest(canon(x));
+ const time=Date.parse("2026-12-03T01:00:00Z"),project="- project_id: P\n- status: INITIALIZED\n- memory_protocol: branch-v1\n- merge_mode: ENFORCED_SERVICE\n- revision: 15\n- sync_state: CLEAN\n- last_batch_id: old\n- last_updated: 2026-12-01T00:00:00Z\n";
+ function fresh(kind="OPENAI"){
+  const b={projectId:"P",bundleId:"B",branchId:"A",mrId:"MR_B",baseRevision:15,dependencies:[],operations:[{kind:"add",path:"context/evidence.md",id:"TMP-A-B-1",values:["public observation"]}]};
+  const input={snapshot:{projectId:"P",projectText:project,revision:15,registryComplete:true,retiredIds:[],files:{"context/evidence.md":{id:"E",prefix:"EVD",columns:["ID","Claim"],text:"# Evidence\n| ID | Claim |\n|---|---|\n| EVD-001 | old |\n"}}},catalog:{projectId:"P",revision:15,lastBatchId:"old",complete:true,stable:true,journalClean:true,entries:[{bundleId:"B",mrId:"MR_B",state:"READY",sealedDigest:hash(b)}],receipts:[]},bundle:b,timestamp:"2026-12-03T00:00:00Z"};
+  const policy={enabled:true,policyId:"RP",reviewerId:"R",externalExportAuthorized:true,exportPaths:["context/evidence.md"]};
+  const sources=[{sourceId:"S1",locator:"https://example.com/source",excerpt:"public observation",observedAt:"2026-12-03T00:00:00Z",status:"CHECKED",exportCleared:true,operationIds:["TMP-A-B-1"]}];
+  const packet=review.MemoryReviewRequest(input,planner.buildMergeProposal(input,digest),policy,sources,digest,planner.buildMergeProposal);
+  const provider={enabled:true,kind,model:"test-model",maxOutputTokens:2048,maxInputChars:20000};
+  const consent={format:"memory-review-export-consent-v1",authorized:true,projectId:"P",requestDigest:packet.requestDigest,providerDigest:hash(provider),validFrom:"2026-12-03T00:30:00Z",expiresAt:"2026-12-03T01:30:00Z"};
+  const context={packet,policy,provider,consent};
+  const response={format:"memory-semantic-response-v1",requestDigest:packet.requestDigest,proposalDigest:packet.request.proposalDigest,reviewerId:"R",verdict:"PASS",items:[{operationId:"TMP-A-B-1",verdict:"SUPPORTED",sourceIds:["S1"],reason:"supports observation"}]};
+  let calls=0,keys=0,last;
+  function wrap(r=response){const text=JSON.stringify(r);return kind==="OPENAI"?{choices:[{finish_reason:"stop",message:{role:"assistant",content:text}}]}:kind==="ANTHROPIC"?{role:"assistant",stop_reason:"end_turn",content:[{type:"text",text}]}:{candidates:[{finishReason:"STOP",content:{role:"model",parts:[{text}]}}]};}
+  const secret=k=>{keys++;ok(k===kind);return "test-key-not-real";};
+  const transport=req=>{calls++;last=req;return {status:200,body:JSON.stringify(wrap())};};
+  return {context,response,wrap,secret,transport,get calls(){return calls},get keys(){return keys},get last(){return last}};
+ }
+ const tests=[];function t(name,fn){try{fn();tests.push({name,status:"PASS"});}catch(e){tests.push({name,status:"FAIL",error:e.message});}}
+ function deny(f,code){let e;try{f();}catch(x){e=x;}ok(e&&(!code||e.message===code),"expected "+code+" got "+e?.message);}
+ const invoke=(x,transport=x.transport,secret=x.secret,clock=time)=>call(x.context,transport,secret,clock,digest,review.EvaluateMemoryReview);
+ for(const kind of ["OPENAI","ANTHROPIC","GEMINI"])t(kind+" adapter produces validated advisory result",()=>{const x=fresh(kind),r=invoke(x),req=x.last,b=JSON.parse(req.body);ok(r.assessment.status==="REVIEW_PASS"&&r.writeAuthorized===false&&r.requiresOwnerAttestation&&x.calls===1&&x.keys===1&&req.followRedirects===false&&req.validateHttpsCertificates===true&&!JSON.stringify(b).includes("test-key-not-real")&&!b.tools);ok(req.url===({OPENAI:"https://api.openai.com/v1/chat/completions",ANTHROPIC:"https://api.anthropic.com/v1/messages",GEMINI:"https://generativelanguage.googleapis.com/v1beta/models/test-model:generateContent"})[kind]);});
+ t("Disabled provider denies before reading key",()=>{const x=fresh();x.context.provider.enabled=false;deny(()=>invoke(x),"PROVIDER_CONFIG");ok(x.calls===0&&x.keys===0);});
+ t("Arbitrary URL or model path denied",()=>{const x=fresh();x.context.provider.url="https://evil.example";deny(()=>invoke(x),"PROVIDER_CONFIG");const y=fresh("GEMINI");y.context.provider.model="../evil";deny(()=>invoke(y),"PROVIDER_CONFIG");ok(x.keys===0&&y.keys===0);});
+ t("Export policy disabled denies before network",()=>{const x=fresh();x.context.policy.externalExportAuthorized=false;deny(()=>invoke(x),"EXPORT_DENIED");ok(x.calls===0&&x.keys===0);});
+ t("Tampered packet rejected",()=>{const x=fresh();x.context.packet.request.risk="HIGH";deny(()=>invoke(x),"EXPORT_DENIED");});
+ t("High risk cannot export even with recomputed digest",()=>{const x=fresh();x.context.packet.request.risk="HIGH";x.context.packet.requestDigest=hash(x.context.packet.request);deny(()=>invoke(x),"EXPORT_DENIED");ok(x.keys===0);});
+ t("Consent must bind packet and provider",()=>{const x=fresh();x.context.provider.model="different";deny(()=>invoke(x),"EXPORT_CONSENT");const y=fresh();y.context.consent.requestDigest="different";deny(()=>invoke(y),"EXPORT_CONSENT");ok(x.keys===0&&y.keys===0);});
+ t("Expired or revoked consent denies before key",()=>{const x=fresh();deny(()=>invoke(x,undefined,undefined,Date.parse(x.context.consent.expiresAt)),"EXPORT_CONSENT");x.context.consent.authorized=false;deny(()=>invoke(x),"EXPORT_CONSENT");ok(x.keys===0);});
+ t("Oversized packet denied before network",()=>{const x=fresh();x.context.provider.maxInputChars=1000;x.context.consent.providerDigest=hash(x.context.provider);x.context.packet.request.sources[0].excerpt="x".repeat(3000);x.context.packet.requestDigest=hash(x.context.packet.request);x.context.consent.requestDigest=x.context.packet.requestDigest;deny(()=>invoke(x),"PROVIDER_INPUT_LIMIT");ok(x.keys===0);});
+ t("Missing and newline credential denied",()=>{const x=fresh();for(const key of ["","abc\r\nsecret"])deny(()=>invoke(x,undefined,()=>key),"PROVIDER_CREDENTIAL");ok(x.calls===0);});
+ t("HTTP redirect, 401, 429, 500 fail without retry",()=>{const x=fresh();for(const status of [302,401,429,500]){let n=0;deny(()=>invoke(x,()=>{n++;return {status,body:"sensitive"};}),"PROVIDER_HTTP_FAILED");ok(n===1);}});
+ t("Transport errors are sanitized",()=>{const x=fresh();deny(()=>invoke(x,()=>{throw Error("key=secret");}),"PROVIDER_TRANSPORT_FAILED");});
+ t("Malformed provider response and huge payload denied",()=>{const x=fresh();deny(()=>invoke(x,()=>({status:200,body:"{"})),"PROVIDER_JSON");deny(()=>invoke(x,()=>({status:200,body:"x".repeat(250001)})),"PROVIDER_RESPONSE_LIMIT");});
+ t("OpenAI refusal/truncation/tool output rejected",()=>{const x=fresh();for(const patch of [{finish_reason:"length"},{message:{role:"assistant",refusal:"no",content:"{}"}},{message:{role:"assistant",tool_calls:[{}],content:"{}"}}]){const b=x.wrap();Object.assign(b.choices[0],patch);deny(()=>invoke(x,()=>({status:200,body:JSON.stringify(b)})),"PROVIDER_INCOMPLETE");}});
+ t("Claude incomplete and tool response rejected",()=>{const x=fresh("ANTHROPIC"),b=x.wrap();b.stop_reason="max_tokens";deny(()=>invoke(x,()=>({status:200,body:JSON.stringify(b)})),"PROVIDER_INCOMPLETE");b.stop_reason="end_turn";b.content.push({type:"tool_use"});deny(()=>invoke(x,()=>({status:200,body:JSON.stringify(b)})),"PROVIDER_INCOMPLETE");});
+ t("Gemini safety block, incomplete, function response rejected",()=>{const x=fresh("GEMINI"),b=x.wrap();b.promptFeedback={blockReason:"SAFETY"};deny(()=>invoke(x,()=>({status:200,body:JSON.stringify(b)})),"PROVIDER_CHOICES");delete b.promptFeedback;b.candidates[0].finishReason="MAX_TOKENS";deny(()=>invoke(x,()=>({status:200,body:JSON.stringify(b)})),"PROVIDER_INCOMPLETE");});
+ t("Non-JSON or fenced model text rejected",()=>{const x=fresh(),b=x.wrap();b.choices[0].message.content="```json\n{}\n```";deny(()=>invoke(x,()=>({status:200,body:JSON.stringify(b)})),"PROVIDER_OUTPUT_JSON");});
+ t("Reviewer cannot grant write authority",()=>{const x=fresh(),b=x.wrap({...x.response,writeAuthorized:true});deny(()=>invoke(x,()=>({status:200,body:JSON.stringify(b)})),"REVIEW_RESPONSE_FIELD");});
+ t("Wrong digest or invented citation rejected by actual review gate",()=>{const x=fresh(),b=x.wrap({...x.response,requestDigest:"bad"});deny(()=>invoke(x,()=>({status:200,body:JSON.stringify(b)})),"REVIEW_RESPONSE");const r=copy(x.response);r.items[0].sourceIds=["invented"];deny(()=>invoke(x,()=>({status:200,body:JSON.stringify(x.wrap(r))})),"REVIEW_ITEM_SCOPE");});
+ t("Concerns remain advisory, not approval",()=>{const x=fresh(),b=x.wrap({...x.response,verdict:"CONCERNS"});ok(invoke(x,()=>({status:200,body:JSON.stringify(b)})).assessment.status==="REVIEW_REQUIRED");});
+ t("Refresh after network detects changed authorization",()=>{const x=fresh();let n=0;deny(()=>run(()=>{const c=copy(x.context);if(++n===2)c.consent.authorized=false;return c;},x.transport,x.secret,()=>time,digest,review.EvaluateMemoryReview),"PROVIDER_RESULT_STALE");ok(x.calls===1);});
+ t("Refresh after network detects expiration",()=>{const x=fresh();let n=0;deny(()=>run(()=>copy(x.context),x.transport,x.secret,()=>++n===1?time:Date.parse(x.context.consent.expiresAt),digest,review.EvaluateMemoryReview),"PROVIDER_RESULT_STALE");});
+ t("Stable refresh returns review without saving or authorizing",()=>{const x=fresh();let n=0;const r=run(()=>{n++;return copy(x.context)},x.transport,x.secret,()=>time,digest,review.EvaluateMemoryReview);ok(n===2&&x.calls===1&&r.writeAuthorized===false);});
+ return {passed:tests.filter(t=>t.status==="PASS").length,failed:tests.filter(t=>t.status==="FAIL").length,tests};
+}
+const r=runProviderTests(ReviewProviderCall,RunProviderReview,review,planner,v=>createHash('sha256').update(v,'utf8').digest('hex'));console.log(JSON.stringify(r,null,2));if(r.failed)process.exitCode=1;

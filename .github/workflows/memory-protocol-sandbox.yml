@@ -39,3 +39,5 @@ jobs:
         run: node tests/review_sandbox.cjs
       - name: Conditional evidence auto-merge
         run: node tests/auto_merge_sandbox.cjs
+      - name: Reviewer provider adapters
+        run: node tests/provider_sandbox.cjs

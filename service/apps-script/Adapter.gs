@@ -184,3 +184,29 @@ function executeConditionalMemoryMergeOwner(){
   const c=serviceConfig_(),s=serviceStore_(c);
   return ExecuteConditionalMemoryMerge(s,c,()=>conditionalMemoryContext_(c,s),()=>Date.now(),conditionalMemoryApi_());
 }
+
+ // Optional owner-only external reviewer; no network call while holding script lock.
+function providerReviewContext_(c,s,withConsent){
+  if(!c.reviewProvider||c.reviewProvider.enabled!==true||!c.catalog||c.catalog.enabled!==true)throw Error("PROVIDER_DISABLED");
+  if(!s.tryLock())throw Error("PROVIDER_BUSY");
+  try{
+    const x=memoryReviewPacket_(c,s),q=c.reviewProvider;
+    const provider=privateJson_(q.providerFileId,c.approvalFolderId);
+    return {packet:x.packet,policy:x.policy,provider,consent:withConsent?privateJson_(q.consentFileId,c.approvalFolderId):null};
+  }finally{s.releaseLock();}
+}
+function previewReviewProviderOwner(){
+  const c=serviceConfig_(),s=serviceStore_(c),x=providerReviewContext_(c,s,false);
+  const canonical=v=>JSON.stringify((function sort(o){return Array.isArray(o)?o.map(sort):o&&typeof o==="object"?Object.fromEntries(Object.keys(o).sort().map(k=>[k,sort(o[k])])):o;})(v));
+  return {packet:x.packet,providerDigest:s.digest(canonical(x.provider))};
+}
+function runReviewProviderOwner(){
+  const initial=serviceConfig_(),s=serviceStore_(initial);
+  const read=()=>{const c=serviceConfig_();if(JSON.stringify(c)!==JSON.stringify(initial))throw Error("PROVIDER_CONFIG_CHANGED");return providerReviewContext_(c,s,true);};
+  const secret=k=>PropertiesService.getScriptProperties().getProperty("MEMORY_REVIEW_"+k+"_KEY");
+  const transport=r=>{
+    const res=UrlFetchApp.fetch(r.url,{method:"post",headers:r.headers,contentType:"application/json",payload:r.body,muteHttpExceptions:true,followRedirects:false,validateHttpsCertificates:true});
+    return {status:res.getResponseCode(),body:res.getContentText("UTF-8")};
+  };
+  return RunProviderReview(read,transport,secret,()=>Date.now(),v=>s.digest(v),EvaluateMemoryReview);
+}
