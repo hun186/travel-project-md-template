@@ -26,6 +26,7 @@ function MemoryMergeService(store,cfg,requested,preflight){
    req(typeof t.before==="string"&&typeof t.after==="string"&&t.before!==t.after,"TARGET_CONTENT");seen.add(t.id);paths.add(t.path);
   }
   for(const [tmp,formal] of Object.entries(p.mapping))req(/^TMP-[A-Za-z0-9_-]+$/.test(tmp)&&/^[A-Z][A-Z0-9_-]*-\d+$/.test(formal),"BAD_MAPPING");
+  if(p.authorization!==undefined){const a=p.authorization;req(obj(a)&&Object.keys(a).length===6&&a.kind==="CONDITIONAL_EVIDENCE_V1"&&id(a.policyId)&&["policyDigest","requestDigest","responseDigest","attestationDigest"].every(k=>typeof a[k]==="string"&&/^[0-9a-f]{64}$/.test(a[k]))&&p.targets.length===1&&p.targets[0].path==="context/evidence.md","BAD_AUTHORIZATION");}
   const base=p.projectBefore;
   req(field(base,"project_id")===cfg.projectId,"PROJECT_MISMATCH");
   req(field(base,"memory_protocol")==="branch-v1"&&field(base,"merge_mode")==="ENFORCED_SERVICE"&&field(base,"status")==="INITIALIZED"&&field(base,"sync_state")==="CLEAN","PROJECT_NOT_ENABLED");
@@ -47,7 +48,7 @@ function MemoryMergeService(store,cfg,requested,preflight){
   if(j.state==="PENDING"){req(obj(j.plan),"MISSING_RECOVERY_PLAN");if(p&&!same(p,j.plan))return {status:"RECOVERY_REQUIRED",bundleId:j.plan.bundleId};p=j.plan;}
   else if(!p)return {status:"NOTHING_TO_RECOVER"};
   const v=validate(p);
-  const expected={projectId:cfg.projectId,bundleId:p.bundleId,mrId:p.mrId,batchId:p.bundleId,baseRevision:p.baseRevision,resultRevision:v.resultRevision,planDigest:v.digest,targets:p.targets.map(t=>({path:t.path,id:t.id})),mapping:p.mapping,outcome:p.targets.length?"MERGED":"NO_OP"};
+  const expected={projectId:cfg.projectId,bundleId:p.bundleId,mrId:p.mrId,batchId:p.bundleId,baseRevision:p.baseRevision,resultRevision:v.resultRevision,planDigest:v.digest,targets:p.targets.map(t=>({path:t.path,id:t.id})),mapping:p.mapping,outcome:p.targets.length?"MERGED":"NO_OP",...(p.authorization?{authorization:p.authorization}:{})};
   const existing=read(v.slot);
   if(j.state!=="PENDING"){
    if(existing!==empty){

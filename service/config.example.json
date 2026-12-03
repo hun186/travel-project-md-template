@@ -46,5 +46,10 @@
     "policyFileId": "REPLACE",
     "sourcesFileId": "REPLACE",
     "responseFileId": "REPLACE"
+  },
+  "autoMerge": {
+    "enabled": false,
+    "policyFileId": "REPLACE",
+    "attestationFileId": "REPLACE"
   }
 }

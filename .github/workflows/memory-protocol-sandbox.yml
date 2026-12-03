@@ -37,3 +37,5 @@ jobs:
         run: node tests/batch_sandbox.cjs
       - name: Semantic review contract
         run: node tests/review_sandbox.cjs
+      - name: Conditional evidence auto-merge
+        run: node tests/auto_merge_sandbox.cjs

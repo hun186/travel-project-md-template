@@ -1,4 +1,4 @@
-# Travel Project Markdown Template — v0.3.8
+# Travel Project Markdown Template — v0.3.9
 跨 AI 代理人的長期旅遊研究與規劃記憶範本。延伸原專案的 current-state／memory／decisions／backlog 分流；GitHub 只保存通用模板，實際旅遊專案以 Google Drive (GD) 作為權威工作區。
 ## 一句話開始
 首次只需對有 GitHub／GD 存取能力的 AI 說：
@@ -51,3 +51,6 @@ Locked fresh-input preflight and end-to-end sandbox: `node tests/integration_san
 
 ## Optional advisory semantic review (0.3.8)
 [Review contract](service/REVIEW.md), `node tests/review_sandbox.cjs`. Cross-provider manual review packet, deterministic risk and strict response validation; no model API, automatic approval or deployment. Default disabled.
+
+## Optional conditional evidence append (0.3.9)
+[Policy gate](service/AUTO_MERGE.md), `node tests/auto_merge_sandbox.cjs`. Explicit owner policy and per-MR attestation, no unattended batch or deployment. Default disabled.

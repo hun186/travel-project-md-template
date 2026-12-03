@@ -168,3 +168,19 @@ function assessMemoryReviewOwner(){
     return EvaluateMemoryReview(x.packet,r,x.policy,v=>s.digest(v));
   }finally{s.releaseLock();}
 }
+
+ // Owner-only conditional gate. Read context inside the already held script lock.
+function conditionalMemoryContext_(c,s){
+  if(!c.autoMerge||c.autoMerge.enabled!==true||!c.catalog||c.catalog.enabled!==true||!c.review||c.review.enabled!==true)throw Error("AUTO_DISABLED");
+  const a=c.autoMerge,q=c.review;
+  return {input:refreshStructuredInput_(c,s),policy:privateJson_(a.policyFileId,c.approvalFolderId),attestation:privateJson_(a.attestationFileId,c.approvalFolderId),reviewPolicy:privateJson_(q.policyFileId,c.approvalFolderId),sources:privateJson_(q.sourcesFileId,c.approvalFolderId),response:privateJson_(q.responseFileId,c.approvalFolderId)};
+}
+function conditionalMemoryApi_(){return {build:buildMergeProposal,prepare:MemoryReviewRequest,evaluate:EvaluateMemoryReview,core:MemoryMergeService};}
+function previewConditionalMemoryMergeOwner(){
+  const c=serviceConfig_(),s=serviceStore_(c);if(!s.tryLock())return {status:"BUSY"};
+  try{return ConditionalMemoryPlan(conditionalMemoryContext_(c,s),Date.now(),v=>s.digest(v),conditionalMemoryApi_());}finally{s.releaseLock();}
+}
+function executeConditionalMemoryMergeOwner(){
+  const c=serviceConfig_(),s=serviceStore_(c);
+  return ExecuteConditionalMemoryMerge(s,c,()=>conditionalMemoryContext_(c,s),()=>Date.now(),conditionalMemoryApi_());
+}

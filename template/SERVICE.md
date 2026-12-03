@@ -11,3 +11,5 @@ Level 3B-3：選配只讀 GD Catalog scanner 原型，使用 ID、分頁、雙�
 Level 3B-4：選配 bounded batch 原型，自動選 READY、逐筆重驗依賴及 owner 核准，限量執行；未知結果停止。原核准綁定完整 Catalog，前一筆合併後其他舊核准需重審，不提供無人自動核准。見 GitHub service/BATCH.md；未部署。
 
 Level 3B-5：選配跨 AI 語意 Review 介面（service/REVIEW.md）；確定性風險分級、提案與證據摘要綁定、回覆格式及來源引用核對，PASS 仍只是審查建議。無模型 API 呼叫、無自動核准、無強制執行閘門，預設停用，未部署。
+
+Level 3B-6：選配條件式 Auto-Merge，僅公開證據純新增，可信 owner 預授權政策與逐筆來源／獨立審查 attestation、鎖內重驗、回執摘要。仍需人工可信證明，不是全自動 AI 核准；預設停用，未部署。見 service/AUTO_MERGE.md。

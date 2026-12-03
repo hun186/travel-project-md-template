@@ -35,3 +35,6 @@ Install batch.js as sixth .gs source; see [BATCH.md](BATCH.md). Preview selects 
 
 ## Optional semantic review
 Install review.js as seventh .gs source. [REVIEW.md](REVIEW.md) and [REVIEW_PROMPT.md](REVIEW_PROMPT.md): provider-neutral advisory packet and validated response; no provider call, no automatic approval or execution authority. Default disabled.
+
+## Optional conditional evidence append
+Install auto_merge.js as eighth .gs source. [AUTO_MERGE.md](AUTO_MERGE.md): explicit owner policy + per-MR trusted attestation + advisory review + lock-time verification. No unattended batch, actual model or deployment. Default disabled.

@@ -29,3 +29,5 @@ ENFORCED_SERVICE 僅在部署驗證後啟用。普通代理人只提交 MR，不
 選配批次控制器依 owner priority 與 bundle ID 順序選 READY；每筆重新巡檢、重驗核准、鎖內執行。未核准／舊核准只待審，任何不確定寫入停止整批。上一筆合併改變 Catalog 後不得沿用舊提案核准；不強行追求批次吞吐。
 
 選配語意 Review 可協助可信 owner 審查；不得把模型 PASS 當授權。證據新增低風險僅候選，決策／訂房／付款與未知領域高風險仍需 owner；衝突、來源不足、過期審查應停止或重審。現版為 advisory，不取代原 Gate 或核准封套。
+
+選配條件式合併僅在已驗證服務及 owner 明確政策下允許 evidence append，且來源、審查及 attestation 全部綁定當前提案。模型 PASS 不提供授權；高風險或過期政策停止。已開始交易依 journal 恢復，不當新授權。既有人工 Gate 不變。
