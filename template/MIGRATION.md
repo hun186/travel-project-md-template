@@ -15,3 +15,5 @@ GitHub service/MIGRATION_FORMAT.md 提供離線 dry-run 與沙箱交易引擎；
 選配 3C-3B：回復須獨立核准；版本規範預覽只允許已核實舊檔完全一致的 patch 升級，不自動寫入或切換版本。見 service/MIGRATION_ADAPTER.md，實際 GD 轉接及完整版本升級尚未驗收。
 
 選配規範 patch 交易原型（service/RULE_UPGRADE.md）：完整固定規範清單、獨立升級及回復核准、所有原始研究資料守衛、最後切換版本。新增／移除／客製衝突阻擋；一般代理人不得呼叫，尚未提供實際 GD 寫入入口。
+
+選配工作區盤點原型（service/WORKSPACE_UPGRADE.md）：使用固定 commit 的完整模板 manifest，遞迴唯讀盤點與資料守衛。未知歷史／非規範變更阻擋，不得由一般代理人執行實際遷移。

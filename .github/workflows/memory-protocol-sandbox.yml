@@ -57,3 +57,8 @@ jobs:
         run: node tests/migration_adapter_sandbox.cjs
       - name: Installed rule upgrade transaction
         run: node tests/rule_upgrade_sandbox.cjs
+      - name: Workspace census and committed manifest
+        run: |
+          node tests/workspace_upgrade_sandbox.cjs
+          tmp=$(mktemp -d)
+          node service/build-template-manifest.cjs travel HEAD "$tmp/manifest.json"

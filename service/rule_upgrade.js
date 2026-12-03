@@ -24,7 +24,7 @@ function RuleUpgradePlan(x,digest){
  for(const p of required)if(!paths.has(p))blocked.push({path:p,reason:"MISSING_REQUIRED_RULE"});
  const guards=[],gpaths=new Set();
  need(x.guards.length>0&&x.guards.length<=100,"UPGRADE_GUARD_LIMIT");
- for(const g of x.guards){need(g&&typeof g.path==="string"&&/^context\/(?:[a-zA-Z0-9_-]+\/)*[a-zA-Z0-9_.-]+\.md$/.test(g.path)&&g.path!=="context/project.md"&&!gpaths.has(g.path)&&validText(g.text),"UPGRADE_GUARD");gpaths.add(g.path);addId(g.id);guards.push({path:g.path,id:g.id,digest:digest(g.text)});}
+ for(const g of x.guards){need(g&&typeof g.path==="string"&&/^(?:context|branches|merge-requests|merge-history|conflicts)\/(?:[a-zA-Z0-9_-]+\/)*[a-zA-Z0-9_.-]+\.md$/.test(g.path)&&g.path!=="context/project.md"&&!gpaths.has(g.path)&&validText(g.text),"UPGRADE_GUARD");gpaths.add(g.path);addId(g.id);guards.push({path:g.path,id:g.id,digest:digest(g.text)});}
  need(gpaths.has("context/sync-journal.md")&&gpaths.has("context/memory.md"),"UPGRADE_GUARDS_REQUIRED");
  if(blocked.length)return {status:"BLOCKED",blocked,writeAuthorized:false};
  rules.sort((a,b)=>a.path<b.path?-1:a.path>b.path?1:0);guards.sort((a,b)=>a.path<b.path?-1:a.path>b.path?1:0);
