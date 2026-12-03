@@ -35,3 +35,5 @@ jobs:
         run: node tests/catalog_sandbox.cjs
       - name: Bounded batch controller
         run: node tests/batch_sandbox.cjs
+      - name: Semantic review contract
+        run: node tests/review_sandbox.cjs

@@ -27,3 +27,5 @@ ENFORCED_SERVICE 僅在部署驗證後啟用。普通代理人只提交 MR，不
 結構化服務執行採 orchestrator 的鎖內 preflight；核准封套或已核實輸入變化需重審，尚未寫入 journal 時拒絕。手動 plan 及既有 pending journal 恢復仍各自受原 Gate 約束。不得把輸入快照當作實際 GD 原子巡檢。
 
 選配批次控制器依 owner priority 與 bundle ID 順序選 READY；每筆重新巡檢、重驗核准、鎖內執行。未核准／舊核准只待審，任何不確定寫入停止整批。上一筆合併改變 Catalog 後不得沿用舊提案核准；不強行追求批次吞吐。
+
+選配語意 Review 可協助可信 owner 審查；不得把模型 PASS 當授權。證據新增低風險僅候選，決策／訂房／付款與未知領域高風險仍需 owner；衝突、來源不足、過期審查應停止或重審。現版為 advisory，不取代原 Gate 或核准封套。

@@ -40,5 +40,11 @@
     "maxMerges": 3,
     "maxMillis": 90000,
     "priority": []
+  },
+  "review": {
+    "enabled": false,
+    "policyFileId": "REPLACE",
+    "sourcesFileId": "REPLACE",
+    "responseFileId": "REPLACE"
   }
 }

@@ -32,3 +32,6 @@ Install catalog.js as fifth .gs source. [CATALOG.md](CATALOG.md) describes stric
 
 ## Optional bounded batch
 Install batch.js as sixth .gs source; see [BATCH.md](BATCH.md). Preview selects READY candidates, execution requires exact owner-approved fresh proposal per candidate. No automatic semantic approval; static approvals usually stale after first merge. Default disabled.
+
+## Optional semantic review
+Install review.js as seventh .gs source. [REVIEW.md](REVIEW.md) and [REVIEW_PROMPT.md](REVIEW_PROMPT.md): provider-neutral advisory packet and validated response; no provider call, no automatic approval or execution authority. Default disabled.

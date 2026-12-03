@@ -145,3 +145,26 @@ function runOwnerBatch_(mode){
 }
 function previewMemoryBatchOwner(){return runOwnerBatch_("PLAN");}
 function executeMemoryBatchOwner(){return runOwnerBatch_("EXECUTE");}
+
+ // Owner-only advisory review. No external request or write.
+function memoryReviewPacket_(c,s){
+  if(!c.review||c.review.enabled!==true)throw Error("REVIEW_DISABLED");
+  const q=c.review;
+  const policy=privateJson_(q.policyFileId,c.approvalFolderId);
+  const sources=privateJson_(q.sourcesFileId,c.approvalFolderId);
+  const input=refreshStructuredInput_(c,s);
+  const proposal=buildMergeProposal(input,v=>s.digest(v));
+  return {packet:MemoryReviewRequest(input,proposal,policy,sources,v=>s.digest(v),buildMergeProposal),policy};
+}
+function prepareMemoryReviewOwner(){
+  const c=serviceConfig_(),s=serviceStore_(c);
+  if(!s.tryLock())return {status:"BUSY"};
+  try{return memoryReviewPacket_(c,s).packet;}finally{s.releaseLock();}
+}
+function assessMemoryReviewOwner(){
+  const c=serviceConfig_(),s=serviceStore_(c);
+  if(!s.tryLock())return {status:"BUSY"};
+  try{const x=memoryReviewPacket_(c,s),r=privateJson_(c.review.responseFileId,c.approvalFolderId);
+    return EvaluateMemoryReview(x.packet,r,x.policy,v=>s.digest(v));
+  }finally{s.releaseLock();}
+}
