@@ -45,7 +45,7 @@ function ExecuteFormatMigration(io,input,approved,action,parse){
  try{
   req(io.maintenanceVerified()===true,"MAINTENANCE_REQUIRED");
   const draft=BuildFormatMigration(input,parse,v=>io.digest(v)),p=draft.plan;
-  req(approved?.format==="owner-format-migration-approval-v1"&&approved.approved===true&&approved.planDigest===draft.digest,"MIGRATION_APPROVAL");
+  req(approved?.format===(action==="APPLY"?"owner-format-migration-approval-v1":"owner-format-migration-rollback-v1")&&approved.approved===true&&approved.planDigest===draft.digest&&approved.projectId===p.projectId&&approved.migrationId===p.migrationId,"MIGRATION_APPROVAL");
   if(!p.targets.length)return {status:"NO_CHANGE"};
   const journalId=p.migrationJournalId,read=io.read.bind(io);
   const write=(id,v)=>{io.write(id,v);req(read(id)===v,"MIGRATION_READBACK")};

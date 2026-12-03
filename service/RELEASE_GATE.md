@@ -16,3 +16,5 @@ Ordinary agent never enables service, migrates Main, changes ACL, calls a privat
 Level 3C-2: offline package and read-only parser preflight added; actual historical data conversion, live ACL/runtime/lock tests and reversible migration remain open.
 
 Level 3C-3A: restricted offline placeholder migration plan and sandbox apply/rollback engine. Actual GD adapter, broader legacy/version migration, runtime and ACL gates remain open.
+
+3C-3B first increment: separate rollback approval, scoped simulated Drive adapter and patch-rule preview. Live Drive binding, complete manifest census, version upgrade executor and actual ACL/runtime validation still blocked.

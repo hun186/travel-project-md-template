@@ -53,3 +53,5 @@ jobs:
           node service/build-apps-script.cjs --out "$tmp/provider" --provider
       - name: Restricted format migration
         run: node tests/migration_sandbox.cjs
+      - name: Scoped migration adapter and rule preview
+        run: node tests/migration_adapter_sandbox.cjs
