@@ -26,3 +26,6 @@ Install planner.js as third .gs source to enable owner-only prepareStructuredPro
 
 ## Integrated structured execution
 Copy orchestrator.js as fourth .gs file when using the structured option. Fresh owner-verified planner input and unchanged approval are checked under the same core lock before starting a new journal; untouched registry bytes also checked. See PLANNER.md. Run `node tests/integration_sandbox.cjs`. Real catalog collection/ACL still unimplemented; manual plan path unchanged. No service deployment.
+
+## Optional live-catalog prototype
+Install catalog.js as fifth .gs source. [CATALOG.md](CATALOG.md) describes strict structured MR files, read-only scanner, configured roots and conservative limits. Default disabled; no deployment.

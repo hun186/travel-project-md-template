@@ -19,3 +19,6 @@
 
 ## Pending 接續
 按 QUEUE.md 先讀相關信封與最小必要 bundle；預設 10 個詳細 bundle，必要可增加。有限掃描標 PARTIAL，不推論不存在其他 MR；provisional overlay 不可冒充正式記憶。不要更新共享索引；已合併原件按 ARCHIVE.md 保留。
+
+## 選配 service 結構化提交
+只有已明確啟用且驗證的 service catalog 工作區才使用 GitHub service/CATALOG.md 的結構化 Markdown header+JSON bundle/MR 及封存 SHA-256；先寫 bundle、讀回再提交 MR，不更新已封存原件。其他工作區維持原格式，禁止擅自重寫歷史。

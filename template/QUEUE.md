@@ -14,3 +14,6 @@
 
 ## Service receipt format
 僅確認啟用原型工作區：'# Reserved service receipt — not merged' 為未合併保留槽；'# Service merge receipt v1' 後為 JSON（projectId,bundleId,mrId,batchId,baseRevision,resultRevision,planDigest,targets,mapping,outcome）。核實唯一 ID、project、歷史 revision、映射及 journal；PENDING 優先恢復，未完成不得稱已合併。未知格式與不一致回執 fail closed。保留舊格式回執，不重放舊 bundle。
+
+## 選配 service 自動巡檢
+已驗證並啟用 catalog 模式才用 service/CATALOG.md 結構化格式；原型以雙輪完整巡檢驗證 MR/回執/衝突/封存 bundle，未知格式或超量停止，不假稱全數完成。既有 Level 2 Markdown 仍走原規範，未遷移不得混用。

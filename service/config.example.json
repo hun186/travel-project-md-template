@@ -14,5 +14,22 @@
     "context/memory.md": "REPLACE"
   },
   "plannerInputFileId": "REPLACE",
-  "approvedProposalFileId": "REPLACE"
+  "approvedProposalFileId": "REPLACE",
+  "catalog": {
+    "enabled": false,
+    "workspaceId": "REPLACE",
+    "folders": {
+      "mr": "REPLACE",
+      "receipt": "REPLACE",
+      "conflict": "REPLACE",
+      "branches": "REPLACE"
+    },
+    "ignore": {},
+    "templateFolderIds": [],
+    "maxFiles": 300,
+    "maxPages": 30,
+    "maxFileChars": 200000,
+    "maxTotalChars": 4000000,
+    "pageSize": 25
+  }
 }

@@ -47,9 +47,59 @@ function privateJson_(id,parent){
 }
 function prepareStructuredProposal(){
   const c=serviceConfig_(),s=serviceStore_(c);
-  return buildMergeProposal(privateJson_(c.plannerInputFileId,c.approvalFolderId),v=>s.digest(v));
+  if(!s.tryLock())return {status:"BUSY"};
+  try{return buildMergeProposal(refreshStructuredInput_(c,s),v=>s.digest(v));}finally{s.releaseLock();}
 }
 function mergeApprovedProposal(){
   const c=serviceConfig_(),s=serviceStore_(c);
-  return ExecuteApprovedProposal(s,c,()=>privateJson_(c.approvedProposalFileId,c.approvalFolderId),()=>privateJson_(c.plannerInputFileId,c.approvalFolderId));
+  return ExecuteApprovedProposal(s,c,()=>privateJson_(c.approvedProposalFileId,c.approvalFolderId),()=>refreshStructuredInput_(c,s));
+}
+
+ // Read-only catalog adapter, single My Drive workspace; no shared-drive promise.
+function catalogConfig_(c){
+  if(!c.catalog||c.catalog.enabled!==true)throw Error("CATALOG_DISABLED");
+  if(!c.catalog.folders||c.catalog.folders.receipt!==c.receiptFolderId)throw Error("CATALOG_RECEIPT_SCOPE");
+  return {...c.catalog,projectId:c.projectId,projectFileId:c.projectFileId,journalFileId:c.journalFileId};
+}
+function catalogStore_(c,mainStore){
+  const q=catalogConfig_(c);
+  function parentOnly_(item,parent){
+    const ps=item.getParents();if(item.isTrashed()||!ps.hasNext()||ps.next().getId()!==parent||ps.hasNext())throw Error("CATALOG_PARENT_SCOPE");
+  }
+  function file_(f,parent){
+    parentOnly_(f,parent);
+    if(!["text/plain","text/markdown","application/octet-stream"].includes(f.getMimeType()))throw Error("CATALOG_MIME");
+    const limit=q.maxFileChars??200000;
+    if(f.getSize()>limit*4)throw Error("CATALOG_FILE_SIZE");
+    return {id:f.getId(),parentId:parent,name:f.getName(),text:f.getBlob().getDataAsString("UTF-8")};
+  }
+  return {
+    digest:v=>mainStore.digest(v),
+    readMain:id=>mainStore.read(id),
+    assertFolder:(id,parent)=>parentOnly_(DriveApp.getFolderById(id),parent),
+    readBundle:(id,parent)=>file_(DriveApp.getFileById(id),parent),
+    listPage:(folderId,token)=>{
+      const folder=DriveApp.getFolderById(folderId);parentOnly_(folder,q.workspaceId);
+      // Only configured direct-child files are scanned. No hidden nested data.
+      const sub=folder.getFolders();while(sub.hasNext()){const child=sub.next();if(!(q.templateFolderIds||[]).includes(child.getId()))throw Error("CATALOG_NESTED_FOLDER");}
+      const it=token===null?folder.getFiles():DriveApp.continueFileIterator(token),files=[];
+      const pageSize=q.pageSize??25;if(!Number.isSafeInteger(pageSize)||pageSize<1||pageSize>100)throw Error("CATALOG_PAGE_SIZE");
+      while(it.hasNext()&&files.length<pageSize)files.push(file_(it.next(),folderId));
+      const more=it.hasNext();return {files,complete:!more,next:more?it.getContinuationToken():null};
+    }
+  };
+}
+function scanMemoryCatalogOwner(){
+  const c=serviceConfig_(),s=serviceStore_(c);
+  if(!s.tryLock())return {status:"BUSY"};
+  try{return scanMemoryCatalog(catalogStore_(c,s),catalogConfig_(c));}finally{s.releaseLock();}
+}
+function refreshStructuredInput_(c,s){
+  const raw=privateJson_(c.plannerInputFileId,c.approvalFolderId);
+  if(!c.catalog||c.catalog.enabled!==true)return raw;
+  const scan=scanMemoryCatalog(catalogStore_(c,s),catalogConfig_(c));
+  const id=raw.bundle&&raw.bundle.bundleId;
+  if(!Object.prototype.hasOwnProperty.call(scan.selectedBundles,id))throw Error("LIVE_BUNDLE_NOT_READY");
+  if(raw.snapshot.projectText!==scan.projectText)throw Error("LIVE_SNAPSHOT_STALE");
+  return {...raw,catalog:scan.catalog,bundle:scan.selectedBundles[id]};
 }

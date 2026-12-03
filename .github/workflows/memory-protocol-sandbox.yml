@@ -31,3 +31,5 @@ jobs:
         run: node tests/planner_sandbox.cjs
       - name: Structured merge integration
         run: node tests/integration_sandbox.cjs
+      - name: Catalog scanner
+        run: node tests/catalog_sandbox.cjs
