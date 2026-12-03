@@ -51,3 +51,5 @@ jobs:
           tmp=$(mktemp -d)
           node service/build-apps-script.cjs --out "$tmp/base"
           node service/build-apps-script.cjs --out "$tmp/provider" --provider
+      - name: Restricted format migration
+        run: node tests/migration_sandbox.cjs

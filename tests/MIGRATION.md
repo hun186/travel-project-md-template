@@ -1,0 +1,42 @@
+# Format migration sandbox
+39 PASS, 0 FAIL; 20 before/after-write fault cases. Actual parser, mock maintenance/lock/storage and mock digest; CI SHA-256. No live GD or real permissions.
+
+- Dry run preserves original bytes and formal IDs: PASS
+- No change produces no write: PASS
+- Mixed real data and placeholder refused: PASS
+- Partial placeholder refused: PASS
+- Service mode refused: PASS
+- Pending project refused: PASS
+- Service journal refused: PASS
+- Incomplete registry refused: PASS
+- Unverified legacy journal refused: PASS
+- File ID alias refused: PASS
+- Numeric alias refused: PASS
+- Owner approval and maintenance required: PASS
+- Apply and rollback retain IDs and monotonically increase revision: PASS
+- Idempotent apply and rollback: PASS
+- Changed target before apply refused: PASS
+- Changed unrelated registered file blocks rollback: PASS
+- New revision blocks rollback: PASS
+- Sync journal change blocked: PASS
+- Tampered journal plan refused: PASS
+- APPLY fault 1 before: PASS
+- APPLY fault 2 before: PASS
+- APPLY fault 3 before: PASS
+- APPLY fault 4 before: PASS
+- APPLY fault 5 before: PASS
+- APPLY fault 1 after: PASS
+- APPLY fault 2 after: PASS
+- APPLY fault 3 after: PASS
+- APPLY fault 4 after: PASS
+- APPLY fault 5 after: PASS
+- ROLLBACK fault 1 before: PASS
+- ROLLBACK fault 2 before: PASS
+- ROLLBACK fault 3 before: PASS
+- ROLLBACK fault 4 before: PASS
+- ROLLBACK fault 5 before: PASS
+- ROLLBACK fault 1 after: PASS
+- ROLLBACK fault 2 after: PASS
+- ROLLBACK fault 3 after: PASS
+- ROLLBACK fault 4 after: PASS
+- ROLLBACK fault 5 after: PASS

@@ -8,3 +8,6 @@ GitHub 更新不等於 GD 已升級。舊版 session 可能仍直接寫 Main；�
 
 ## 小版本補強
 由唯一協調寫者安裝 QUEUE.md、ARCHIVE.md 及更新的 AGENTS/BRANCH/MERGE/VALIDATION、版本資訊；不重建工作區，不清除分支、回執、映射或既有檔案 ID。未確認舊 session 已停且新版已讀回，不啟動 Main 合併。不要自動搬移或刪除任何歷史。
+
+## 選配格式遷移預覽
+GitHub service/MIGRATION_FORMAT.md 提供離線 dry-run 與沙箱交易引擎；僅 branch-v1 SUBMIT_ONLY 已核實乾淨舊 journal 的空白 ID 占位列，禁止自行執行 GD 寫入或更改安裝版本。既有專案維持原資料，實機轉接與完整版本遷移仍待驗收。
