@@ -40,3 +40,5 @@ Current Focus 5–8 點、Recent Outcomes 最多10筆；任何 active 文件超�
 
 ## 選配服務的權限界線
 一般研究代理人不得自行啟用 ENFORCED_SERVICE、呼叫 owner-only 入口、改 ACL 或修復 pending journal。預設免部署 SUBMIT_ONLY；未完成實機安全驗收不得自動升級。現行已安裝版本及短提詞不變。
+
+每輪有持久化變更前依 START 重新核對已安裝 template_commit/version；舊對話不得依過期規範提交或合併。未完成維護一律停止寫入。不得以新版 GitHub 內容替換既有安裝規範。

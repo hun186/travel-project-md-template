@@ -61,14 +61,31 @@ function AssembleWorkspaceUpgrade(oldManifest,newManifest,scan,request,digest){
  const knownFolders=new Set(["maintenance"]);for(const p of om.keys()){const a=p.split("/");a.pop();while(a.length){knownFolders.add(a.join("/"));a.pop()}}
  for(const folder of scan.folders)if(!knownFolders.has(folder.path)&&!folder.path.startsWith("context/"))blocked.push({path:folder.path,reason:"UNCLASSIFIED_OR_PENDING_FOLDER"});
  if(blocked.length)return {status:"BLOCKED",blocked,writeAuthorized:false};
- return {status:"READY_FOR_PLAN",input:{family:old.family,projectId:request.projectId,upgradeId:request.upgradeId,projectFileId:project.id,journalId:journal.id,projectText:project.text,fromVersion:old.version,toVersion:next.version,fromCommit:old.commit,toCommit:next.commit,timestamp:request.timestamp,manifestsVerified:true,censusComplete:true,pendingCount:0,rules,guards},layout:{root:scan.root,files:scan.files.map(({path,id,parentId,mime})=>({path,id,parentId,mime})),folders:scan.folders},writeAuthorized:false};
+ const layout={root:scan.root,files:scan.files.map(({path,id,parentId,mime})=>({path,id,parentId,mime})),folders:scan.folders};
+ const canonical=v=>JSON.stringify((function sort(o){return Array.isArray(o)?o.map(sort):o&&typeof o==="object"?Object.fromEntries(Object.keys(o).sort().map(k=>[k,sort(o[k])])):o})(v));
+ return {status:"READY_FOR_PLAN",input:{workspaceLayoutDigest:digest(canonical(layout)),family:old.family,projectId:request.projectId,upgradeId:request.upgradeId,projectFileId:project.id,journalId:journal.id,projectText:project.text,fromVersion:old.version,toVersion:next.version,fromCommit:old.commit,toCommit:next.commit,timestamp:request.timestamp,manifestsVerified:true,censusComplete:true,pendingCount:0,rules,guards},layout,writeAuthorized:false};
 }
 function GuardedWorkspaceUpgrade(io,assembled,approval,action,execute){
  const need=(v,e)=>{if(!v)throw Error(e)},canonical=v=>JSON.stringify((function sort(o){return Array.isArray(o)?o.map(sort):o&&typeof o==="object"?Object.fromEntries(Object.keys(o).sort().map(k=>[k,sort(o[k])])):o})(v));
  need(assembled?.status==="READY_FOR_PLAN"&&assembled.layout&&assembled.input,"WORKSPACE_PLAN");
+ VerifyUpgradeLayout(assembled,v=>io.digest(v));
  const x=assembled.input,layout=assembled.layout,allowed=new Set([x.projectFileId,x.journalId,...x.rules.map(r=>r.id)]),known=new Set(layout.files.map(f=>f.id));let held=false;
  function fresh(){need(held&&io.maintenanceVerified(x.projectId,x.upgradeId)===true,"WORKSPACE_MAINTENANCE");const s=ScanUpgradeWorkspace(io,layout.root,v=>io.digest(v));const current={root:s.root,files:s.files.map(({path,id,parentId,mime})=>({path,id,parentId,mime})),folders:s.folders};need(canonical(current)===canonical(layout),"WORKSPACE_LAYOUT_CHANGED");return s;}
  const adapter={tryLock(){if(!io.tryLock())return false;held=true;return true},releaseLock(){held=false;io.releaseLock()},digest:v=>io.digest(v),maintenanceVerified:()=>held&&io.maintenanceVerified(x.projectId,x.upgradeId)===true,pendingCensusEmpty(){fresh();return true},read(k){need(known.has(k),"WORKSPACE_READ_SCOPE");const role=layout.files.find(f=>f.id===k),v=io.readFile(k);need(held&&v&&v.id===k&&v.name===role.path.split("/").pop()&&v.parentId===role.parentId&&v.mime===role.mime&&v.trashed===false,"WORKSPACE_READ_SCOPE");return v.text},write(k,v){need(allowed.has(k),"WORKSPACE_WRITE_SCOPE");fresh();adapter.read(k);io.writeText(k,v);need(adapter.read(k)===v,"WORKSPACE_READBACK")}};
  return execute(adapter,x,approval,action);
 }
-module.exports={BuildRuleManifest,ScanUpgradeWorkspace,AssembleWorkspaceUpgrade,GuardedWorkspaceUpgrade};
+function VerifyUpgradeLayout(assembled,digest){
+ const need=(v,e)=>{if(!v)throw Error(e)},canon=v=>JSON.stringify((function sort(o){return Array.isArray(o)?o.map(sort):o&&typeof o==="object"?Object.fromEntries(Object.keys(o).sort().map(k=>[k,sort(o[k])])):o})(v));
+ const x=assembled?.input,l=assembled?.layout;
+ need(assembled?.status==="READY_FOR_PLAN"&&x&&l&&Array.isArray(l.files)&&Array.isArray(l.folders)&&typeof x.workspaceLayoutDigest==="string"&&x.workspaceLayoutDigest===digest(canon(l)),"UPGRADE_LAYOUT_DIGEST");
+ const files=new Map(),paths=new Set(),folders=new Set([l.root]);
+ for(const a of l.folders){need(a&&typeof a.id==="string"&&a.id!==l.root&&!folders.has(a.id)&&typeof a.path==="string"&&!paths.has(a.path),"UPGRADE_LAYOUT_ALIAS");folders.add(a.id);paths.add(a.path)}
+ for(const a of l.files){need(a&&typeof a.id==="string"&&!folders.has(a.id)&&!files.has(a.id)&&typeof a.path==="string"&&!paths.has(a.path)&&folders.has(a.parentId),"UPGRADE_LAYOUT_ALIAS");files.set(a.id,a.path);paths.add(a.path)}
+ for(const a of l.folders)need(folders.has(a.parentId),"UPGRADE_LAYOUT_PARENT");
+ const expected=new Map([[x.projectFileId,"context/project.md"],[x.journalId,"maintenance/upgrade-"+x.upgradeId+".json"]]);
+ need(expected.size===2&&Array.isArray(x.rules)&&Array.isArray(x.guards),"UPGRADE_LAYOUT_SCOPE");
+ for(const a of [...x.rules,...x.guards]){need(a&&!expected.has(a.id),"UPGRADE_LAYOUT_ALIAS");expected.set(a.id,a.path)}
+ need(files.size===expected.size&&[...expected].every(([k,p])=>files.get(k)===p),"UPGRADE_LAYOUT_COVERAGE");
+ return true;
+}
+module.exports={BuildRuleManifest,ScanUpgradeWorkspace,AssembleWorkspaceUpgrade,GuardedWorkspaceUpgrade,VerifyUpgradeLayout};

@@ -20,3 +20,6 @@
 檢查已安裝 memory_protocol=branch-v1；未安裝時按 MIGRATION 安全升級，不直接寫舊 Main。NEW 與 MIGRATION 均需唯一協調寫者，不能排除並行初始化或舊 session 寫入便停止。RESUME 預設 SUBMIT_ONLY；只要能建立及讀回分支可正常研究，即使不能原地更新 Main。讀前後驗證 Main CLEAN/revision；遇未完成同步按 BRANCH/MERGE 處理，不由一般代理人修復 Main。回報 branch/MR 狀態與 Main revision。
 
 選配 Level 3 服務不是 NEW/RESUME 的前提；普通代理人不得因讀到新版 GitHub 就安裝或啟用服務。已啟用服務的工作區僅由 owner 執行維護及 journal 恢復；未確認則保留待合併。
+
+## 已安裝版本與舊對話
+每次 RESUME 及持久化前重讀 project 的 template_commit、template_version、revision、sync_state；與先前讀取的契約不一致即停止寫入、重新載入已安裝規範並重建或重驗分支。未完成升級或回復（包括 CLEAN 但維護 journal 未結束）不得提交或合併；維護者必須在排他窗口結束前確認交易完成。無法核實安裝契約或維護狀態則只讀。這是協作規範，不是對舊客戶端的強制 ACL。

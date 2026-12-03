@@ -1,5 +1,5 @@
 # Workspace upgrade sandbox
-15 PASS, 0 FAIL. Actual assembler, recursive census and rule transaction with simulated Drive metadata and storage, mock digest; CI SHA-256 and actual Git manifest CLI. No live GD, ACL or history migration.
+19 PASS, 0 FAIL (4 new layout binding tests); rule transaction 41 PASS. Actual assembler, recursive census and rule transaction with simulated Drive metadata and storage, mock digest; CI SHA-256. No live GD, ACL or history migration.
 
 - Pinned manifests sorted and version extracted: PASS
 - Duplicate manifest path refused: PASS
@@ -16,3 +16,7 @@
 - Full assembled transaction and rollback with real engine: PASS
 - New file after preview stops transaction: PASS
 - Guarded static file change blocks actual engine: PASS
+- Approval digest binds exact workspace layout: PASS
+- Altered layout cannot reuse approval: PASS
+- Omitted data guard cannot be hidden by unchanged layout: PASS
+- Rebound layout still requires new approval: PASS
