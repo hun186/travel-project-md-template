@@ -1,6 +1,6 @@
 # Project Profile (current state)
 - schema_version: 0.1.0
-- template_version: 0.3.12
+- template_version: 0.3.13
 - status: UNINITIALIZED
 - project_id: Unknown
 - revision: 0

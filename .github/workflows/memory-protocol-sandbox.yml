@@ -45,3 +45,9 @@ jobs:
         run: node tests/smart_batch_sandbox.cjs
       - name: Scoped security regression
         run: node tests/security_sandbox.cjs
+      - name: Deployment preflight and package
+        run: |
+          node tests/deployment_sandbox.cjs
+          tmp=$(mktemp -d)
+          node service/build-apps-script.cjs --out "$tmp/base"
+          node service/build-apps-script.cjs --out "$tmp/provider" --provider

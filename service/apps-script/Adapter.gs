@@ -331,3 +331,12 @@ function ValidateManualMemoryPlan(plan){
  if(!plan||typeof plan!=="object"||Array.isArray(plan)||Object.prototype.hasOwnProperty.call(plan,"authorization"))throw Error("MANUAL_PLAN_AUTHORIZATION");
  return plan;
 }
+
+function preflightMemoryDeploymentOwner(){
+ const raw=PropertiesService.getScriptProperties().getProperty("MEMORY_SERVICE_CONFIG");if(!raw)throw Error("CONFIG_MISSING");
+ const c=JSON.parse(raw),s=serviceStore_(c);if(!s.tryLock())return {status:"BUSY",productionReady:false,changed:false};
+ try{
+  const folderParent=(id,parent)=>{const f=DriveApp.getFolderById(id),ps=f.getParents();if(f.isTrashed()||!ps.hasNext()||ps.next().getId()!==parent||ps.hasNext())throw Error("PREFLIGHT_FOLDER_SCOPE");};
+  return MemoryDeploymentPreflight(c,{verifyFolders:cfg=>{if(cfg.catalog?.enabled){const w=cfg.catalog.workspaceId;folderParent(cfg.contextFolderId,w);for(const id of Object.values(cfg.catalog.folders))folderParent(id,w);}if(cfg.domainFolderId&&cfg.domainFolderId!=="REPLACE")folderParent(cfg.domainFolderId,cfg.contextFolderId);},readMain:id=>s.read(id),readRegistry:id=>privateJson_(id,c.approvalFolderId),scan:()=>scanMemoryCatalog(catalogStore_(c,s),catalogConfig_(c))},ValidateMemoryServiceConfig,x=>InspectMemoryTables(x,ParseMemoryRegistry));
+ }finally{s.releaseLock();}
+}

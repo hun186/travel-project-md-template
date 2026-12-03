@@ -1,0 +1,11 @@
+function BuildAppsScriptPackage(sources,config,provider=false){
+ const names=["core.js","planner.js","orchestrator.js","catalog.js","batch.js","review.js","auto_merge.js","provider.js","smart_batch.js","preflight.js","apps-script/Adapter.gs"];
+ if(typeof provider!=="boolean"||!config||config.enabled!==false||config.isolationVerified!==false||["catalog","batch","review","autoMerge","reviewProvider","smartBatch"].some(k=>config[k]?.enabled!==false))throw Error("PACKAGE_CONFIG_NOT_DISABLED");
+ for(const n of names)if(typeof sources[n]!=="string"||!sources[n].trim())throw Error("PACKAGE_SOURCE_MISSING");
+ const code=names.map(n=>"// ===== "+n+" =====\n"+sources[n]).join("\n\n");
+ const manifest={timeZone:"Etc/UTC",runtimeVersion:"V8",exceptionLogging:"NONE",oauthScopes:["https://www.googleapis.com/auth/drive"]};
+ if(provider){manifest.oauthScopes.push("https://www.googleapis.com/auth/script.external_request");manifest.urlFetchWhitelist=["https://api.openai.com/v1/chat/completions","https://api.anthropic.com/v1/messages","https://generativelanguage.googleapis.com/v1beta/models/"];}
+ return {"Code.gs":code,"appsscript.json":JSON.stringify(manifest,null,2)+"\n","config.example.json":JSON.stringify(config,null,2)+"\n"};
+}
+module.exports={BuildAppsScriptPackage};
+if(require.main===module){const fs=require('node:fs'),path=require('node:path');const args=process.argv.slice(2),provider=args.includes('--provider'),a=args.filter(x=>x!=='--provider');if(a.length!==2||a[0]!=='--out')throw Error('Usage: node service/build-apps-script.cjs --out NEW_DIRECTORY [--provider]');const names=["core.js","planner.js","orchestrator.js","catalog.js","batch.js","review.js","auto_merge.js","provider.js","smart_batch.js","preflight.js","apps-script/Adapter.gs"];const sources=Object.fromEntries(names.map(n=>[n,fs.readFileSync(path.join(__dirname,n),'utf8')]));const result=BuildAppsScriptPackage(sources,JSON.parse(fs.readFileSync(path.join(__dirname,'config.example.json'),'utf8')),provider);new Function(result['Code.gs']);fs.mkdirSync(a[1],{recursive:false});for(const [name,value] of Object.entries(result))fs.writeFileSync(path.join(a[1],name),value,{flag:'wx'});console.log('Offline package created; no service deployed or enabled.');}

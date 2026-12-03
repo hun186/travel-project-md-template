@@ -1,3 +1,37 @@
+function ParseMemoryRegistry(s,digest){
+ "use strict";
+ const need=(x,e)=>{if(!x)throw Error(e);};
+ const obj=x=>x&&typeof x==="object"&&!Array.isArray(x);
+ const safe=x=>typeof x==="string"&&/^[A-Za-z0-9_-]{1,128}$/.test(x);
+ const formal=x=>typeof x==="string"&&/^[A-Z][A-Z0-9_]*-\d+$/.test(x);
+ const own=(x,k)=>Object.prototype.hasOwnProperty.call(x,k);
+ const canon=x=>JSON.stringify((function sort(v){return Array.isArray(v)?v.map(sort):obj(v)?Object.fromEntries(Object.keys(v).sort().map(k=>[k,sort(v[k])])):v;})(x));
+ const hash=x=>digest(canon(x));
+ const same=(a,b)=>canon(a)===canon(b);
+ const cell=x=>typeof x==="string"&&x.length<=4000&&!/[\r\n|\\\x00-\x1f]/.test(x)&&x===x.trim();
+ const pathOK=x=>typeof x==="string"&&/^context\/(?:domain\/)?[a-z0-9][a-z0-9_-]*\.md$/.test(x)&&!["context/project.md","context/sync-journal.md","context/schema.md","context/memory.md"].includes(x);
+ const row=c=>"| "+c.join(" | ")+" |";
+ function parse(line){if(!/^\|.*\|$/.test(line))return null;return line.slice(1,-1).split("|").map(x=>x.trim());}
+
+ const reserved=new Set(),locations=new Map(),prefixes=new Set(),fileIds=new Set(),tables={};
+ for(const x of s.retiredIds){need(formal(x)&&!reserved.has(x),"RETIRED_ID");reserved.add(x);}
+ for(const [path,f] of Object.entries(s.files)){
+  need(pathOK(path)&&obj(f)&&safe(f.id)&&!fileIds.has(f.id)&&typeof f.text==="string"&&!f.text.includes("\r")&&f.text.endsWith("\n")&&/^[A-Z][A-Z0-9_]*$/.test(f.prefix)&&!prefixes.has(f.prefix)&&Array.isArray(f.columns)&&f.columns.length>=2&&f.columns.every(cell)&&f.columns[0]==="ID"&&new Set(f.columns).size===f.columns.length,"TABLE_SCHEMA");
+  fileIds.add(f.id);prefixes.add(f.prefix);
+  const lines=f.text.slice(0,-1).split("\n"), headers=lines.map((l,i)=>same(parse(l),f.columns)?i:-1).filter(i=>i>=0);
+  need(headers.length===1,"TABLE_HEADER");const h=headers[0];
+  const sep=parse(lines[h+1]||"");need(sep&&sep.length===f.columns.length&&sep.every(x=>/^:?-{3,}:?$/.test(x)),"TABLE_SEPARATOR");
+  let end=h+2;
+  while(end<lines.length&&lines[end].startsWith("|")){
+   const cells=parse(lines[end]);need(cells&&cells.length===f.columns.length&&cells.every(cell)&&formal(cells[0])&&cells[0].startsWith(f.prefix+"-")&&!reserved.has(cells[0]),"TABLE_ROW");
+   reserved.add(cells[0]);locations.set(cells[0],{path,index:end});end++;
+  }
+  // Reject additional table-shaped data outside the one recognized table.
+  need(lines.every((l,i)=>i>=h&&i<end||!l.startsWith("|")),"MULTIPLE_TABLES");
+  tables[path]={f,lines,end};
+ }
+ return {reserved,locations,tables};
+}
 // Restricted deterministic planner; inputs are trusted census/snapshot assertions, not verified Drive data.
 function buildMergeProposal(input,digest){
  "use strict";
@@ -26,23 +60,7 @@ function buildMergeProposal(input,digest){
  const candidates=c.entries.filter(e=>e.bundleId===b.bundleId);
  need(candidates.length===1&&candidates[0].state==="READY"&&candidates[0].mrId===b.mrId&&candidates[0].sealedDigest===hash(b),"BUNDLE_NOT_READY");
  need(!c.receipts.some(r=>r.bundleId===b.bundleId),"EXISTING_RECEIPT");
- const mapping={},reserved=new Set(),locations=new Map(),prefixes=new Set(),fileIds=new Set(),tables={};
- for(const x of s.retiredIds){need(formal(x)&&!reserved.has(x),"RETIRED_ID");reserved.add(x);}
- for(const [path,f] of Object.entries(s.files)){
-  need(pathOK(path)&&obj(f)&&safe(f.id)&&!fileIds.has(f.id)&&typeof f.text==="string"&&!f.text.includes("\r")&&f.text.endsWith("\n")&&/^[A-Z][A-Z0-9_]*$/.test(f.prefix)&&!prefixes.has(f.prefix)&&Array.isArray(f.columns)&&f.columns.length>=2&&f.columns.every(cell)&&f.columns[0]==="ID"&&new Set(f.columns).size===f.columns.length,"TABLE_SCHEMA");
-  fileIds.add(f.id);prefixes.add(f.prefix);
-  const lines=f.text.slice(0,-1).split("\n"), headers=lines.map((l,i)=>same(parse(l),f.columns)?i:-1).filter(i=>i>=0);
-  need(headers.length===1,"TABLE_HEADER");const h=headers[0];
-  const sep=parse(lines[h+1]||"");need(sep&&sep.length===f.columns.length&&sep.every(x=>/^:?-{3,}:?$/.test(x)),"TABLE_SEPARATOR");
-  let end=h+2;
-  while(end<lines.length&&lines[end].startsWith("|")){
-   const cells=parse(lines[end]);need(cells&&cells.length===f.columns.length&&cells.every(cell)&&formal(cells[0])&&cells[0].startsWith(f.prefix+"-")&&!reserved.has(cells[0]),"TABLE_ROW");
-   reserved.add(cells[0]);locations.set(cells[0],{path,index:end});end++;
-  }
-  // Reject additional table-shaped data outside the one recognized table.
-  need(lines.every((l,i)=>i>=h&&i<end||!l.startsWith("|")),"MULTIPLE_TABLES");
-  tables[path]={f,lines,end};
- }
+ const mapping={}, {reserved,locations,tables}=ParseMemoryRegistry(s,digest);
  for(const d of b.dependencies){
   const rs=c.receipts.filter(r=>r.bundleId===d);
   need(rs.length===1&&rs[0].verified===true&&rs[0].projectId===s.projectId&&Number.isSafeInteger(rs[0].resultRevision)&&rs[0].resultRevision<=s.revision&&obj(rs[0].mapping),"DEPENDENCY_UNVERIFIED");
@@ -106,4 +124,4 @@ function verifyApprovedProposal(envelope,digest){
  // Trust comes from owner-only file/identity, never from these JSON fields.
  return p.plan;
 }
-if(typeof module!=='undefined')module.exports={buildMergeProposal,verifyApprovedProposal};
+if(typeof module!=='undefined')module.exports={buildMergeProposal,verifyApprovedProposal,ParseMemoryRegistry};

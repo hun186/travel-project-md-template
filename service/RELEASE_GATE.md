@@ -12,3 +12,5 @@ Manual scoped source review (not independent security scanner or live security c
 5. Deployment package and reversible migration tooling still pending. Default SUBMIT_ONLY with no service, no API keys and unchanged short prompts remains supported by the documented protocol; cross-platform live tests not executed.
 ## Operational rule
 Ordinary agent never enables service, migrates Main, changes ACL, calls a private owner-only entry or repairs a pending journal. Only explicitly authorized owner maintenance may enable optional Level 3 after validation. Uncertain results stop; preserve all existing IDs and records. Do not downgrade with pending journal. No public endpoint, triggers or automatic deployment.
+
+Level 3C-2: offline package and read-only parser preflight added; actual historical data conversion, live ACL/runtime/lock tests and reversible migration remain open.
