@@ -55,3 +55,5 @@ jobs:
         run: node tests/migration_sandbox.cjs
       - name: Scoped migration adapter and rule preview
         run: node tests/migration_adapter_sandbox.cjs
+      - name: Installed rule upgrade transaction
+        run: node tests/rule_upgrade_sandbox.cjs

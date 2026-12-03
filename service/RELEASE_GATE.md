@@ -18,3 +18,5 @@ Level 3C-2: offline package and read-only parser preflight added; actual histori
 Level 3C-3A: restricted offline placeholder migration plan and sandbox apply/rollback engine. Actual GD adapter, broader legacy/version migration, runtime and ACL gates remain open.
 
 3C-3B first increment: separate rollback approval, scoped simulated Drive adapter and patch-rule preview. Live Drive binding, complete manifest census, version upgrade executor and actual ACL/runtime validation still blocked.
+
+3C-3B-2: fixed-set patch rule transaction engine, independent rollback and guarded data snapshots in sandbox. Add/remove/customized rules blocked. Live adapter, independently verified manifests/census/ACL, full migration and actual runtime remain open.

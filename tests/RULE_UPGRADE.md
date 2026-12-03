@@ -1,0 +1,44 @@
+# Rule upgrade sandbox
+41 PASS, 0 FAIL; 24 write fault cases. Actual planner/executor with simulated storage, lock, owner census and digest; CI uses SHA-256. No live GD, ACL or provenance validation.
+
+- Research and travel require distinct complete rule sets: PASS
+- Dry run preserves all input bytes: PASS
+- Missing required file blocks: PASS
+- Addition and removal classified, not executed: PASS
+- Custom rule blocked: PASS
+- Duplicate file ID blocked: PASS
+- Incomplete or pending census blocked: PASS
+- Cross minor and downgrade denied: PASS
+- No research data write; version changes only after rules: PASS
+- Rollback restores rules/version and increases revision: PASS
+- Apply approval cannot rollback: PASS
+- Changed research data prevents rollback: PASS
+- Changed unchanged rule prevents apply: PASS
+- Pending MR appears before execution: PASS
+- Changed project revision prevents rollback: PASS
+- Tampered journal refused: PASS
+- Idempotent apply and rollback: PASS
+- APPLY interruption 1 before: PASS
+- APPLY interruption 2 before: PASS
+- APPLY interruption 3 before: PASS
+- APPLY interruption 4 before: PASS
+- APPLY interruption 5 before: PASS
+- APPLY interruption 6 before: PASS
+- APPLY interruption 1 after: PASS
+- APPLY interruption 2 after: PASS
+- APPLY interruption 3 after: PASS
+- APPLY interruption 4 after: PASS
+- APPLY interruption 5 after: PASS
+- APPLY interruption 6 after: PASS
+- ROLLBACK interruption 1 before: PASS
+- ROLLBACK interruption 2 before: PASS
+- ROLLBACK interruption 3 before: PASS
+- ROLLBACK interruption 4 before: PASS
+- ROLLBACK interruption 5 before: PASS
+- ROLLBACK interruption 6 before: PASS
+- ROLLBACK interruption 1 after: PASS
+- ROLLBACK interruption 2 after: PASS
+- ROLLBACK interruption 3 after: PASS
+- ROLLBACK interruption 4 after: PASS
+- ROLLBACK interruption 5 after: PASS
+- ROLLBACK interruption 6 after: PASS
