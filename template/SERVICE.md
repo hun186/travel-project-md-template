@@ -7,3 +7,5 @@ Level 3B: service/PLANNER.md 定義受限結構化提案及 owner 核准封套�
 Level 3B E2E：結構化提案執行前在同一服務鎖內重驗 owner 核准、最新可信輸入、全部 registry 內容及 Main；已開始 journal 依既有計畫恢復。仍需 owner 取得並核實 GD 清單，非實機自動巡檢，未部署。
 
 Level 3B-3：選配只讀 GD Catalog scanner 原型，使用 ID、分頁、雙輪巡檢與封存摘要，對未知格式 fail closed；需另行驗證真實 GD。預設停用，不影響 Level 2。見 GitHub service/CATALOG.md。
+
+Level 3B-4：選配 bounded batch 原型，自動選 READY、逐筆重驗依賴及 owner 核准，限量執行；未知結果停止。原核准綁定完整 Catalog，前一筆合併後其他舊核准需重審，不提供無人自動核准。見 GitHub service/BATCH.md；未部署。

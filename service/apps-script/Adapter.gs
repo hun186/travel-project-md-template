@@ -103,3 +103,45 @@ function refreshStructuredInput_(c,s){
   if(raw.snapshot.projectText!==scan.projectText)throw Error("LIVE_SNAPSHOT_STALE");
   return {...raw,catalog:scan.catalog,bundle:scan.selectedBundles[id]};
 }
+
+ // Optional owner-only synchronous batch. No trigger, automatic approval, or remote endpoint.
+function batchConfig_(c){
+  const b=c.batch;
+  if(!b||b.enabled!==true||!c.catalog||c.catalog.enabled!==true)throw Error("BATCH_DISABLED");
+  if(!b.registryFileId||!b.approvalFiles||typeof b.approvalFiles!=="object"||Array.isArray(b.approvalFiles))throw Error("BATCH_CONFIG");
+  const ids=[b.registryFileId,...Object.values(b.approvalFiles)];
+  if(ids.some(id=>typeof id!=="string"||!id||id===c.projectFileId||id===c.journalFileId||Object.values(c.targets).includes(id))||new Set(ids).size!==ids.length)throw Error("BATCH_PRIVATE_ID_SCOPE");
+  return b;
+}
+function batchStateUnderLock_(c,s,b){
+  const scan=scanMemoryCatalog(catalogStore_(c,s),catalogConfig_(c));
+  const registry=privateJson_(b.registryFileId,c.approvalFolderId);
+  if(registry.projectId!==c.projectId||registry.registryComplete!==true||!registry.files||!Array.isArray(registry.retiredIds))throw Error("BATCH_REGISTRY_UNVERIFIED");
+  const files={};
+  for(const [path,meta] of Object.entries(registry.files)){
+    if(!meta||!Object.prototype.hasOwnProperty.call(c.targets,path)||c.targets[path]!==meta.id)throw Error("BATCH_REGISTRY_SCOPE");
+    files[path]={id:meta.id,prefix:meta.prefix,columns:meta.columns,text:s.read(meta.id)};
+  }
+  if(s.read(c.projectFileId)!==scan.projectText)throw Error("BATCH_SNAPSHOT_STALE");
+  return {scan,snapshot:{projectId:c.projectId,projectText:scan.projectText,revision:scan.catalog.revision,registryComplete:true,retiredIds:registry.retiredIds,files}};
+}
+function runOwnerBatch_(mode){
+  const c=serviceConfig_(),b=batchConfig_(c),s=serviceStore_(c);
+  const readApproval=k=>Object.prototype.hasOwnProperty.call(b.approvalFiles,k)?privateJson_(b.approvalFiles[k],c.approvalFolderId):null;
+  const state=()=>batchStateUnderLock_(c,s,b);
+  const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+  const io={
+    now:()=>Date.now(),
+    timestamp:()=>new Date().toISOString().replace(/\.\d{3}Z$/,"Z"),
+    readState:()=>{if(!s.tryLock())return {status:"BUSY"};try{return state();}finally{s.releaseLock();}},
+    build:i=>buildMergeProposal(i,v=>s.digest(v)),
+    verifyApproval:a=>verifyApprovedProposal(a,v=>s.digest(v)),
+    readApproval,
+    execute:(k,expected)=>ExecuteApprovedProposal(serviceStore_(c),c,
+      ()=>{const a=readApproval(k);if(!same(a,expected))throw Error("BATCH_APPROVAL_CHANGED");return a;},
+      ()=>{const x=state();if(!Object.prototype.hasOwnProperty.call(x.scan.selectedBundles,k))throw Error("BATCH_BUNDLE_NOT_READY");return {snapshot:x.snapshot,catalog:x.scan.catalog,bundle:x.scan.selectedBundles[k]};})
+  };
+  return runMemoryBatch(io,{mode,projectId:c.projectId,maxAttempts:b.maxAttempts,maxMerges:b.maxMerges,maxMillis:b.maxMillis,priority:b.priority});
+}
+function previewMemoryBatchOwner(){return runOwnerBatch_("PLAN");}
+function executeMemoryBatchOwner(){return runOwnerBatch_("EXECUTE");}

@@ -25,3 +25,5 @@ ENFORCED_SERVICE 僅在部署驗證後啟用。普通代理人只提交 MR，不
 已核實 READY bundle 可由受限 planner 產出 REVIEW_REQUIRED，不能代替 Merge Gate。完整 snapshot/catalog、ID registry 及 owner 核准摘要均須核對；不支援的表格／操作走可信人工 plan 或停留 Pending。禁止把代理人自述 approval 當授權。
 
 結構化服務執行採 orchestrator 的鎖內 preflight；核准封套或已核實輸入變化需重審，尚未寫入 journal 時拒絕。手動 plan 及既有 pending journal 恢復仍各自受原 Gate 約束。不得把輸入快照當作實際 GD 原子巡檢。
+
+選配批次控制器依 owner priority 與 bundle ID 順序選 READY；每筆重新巡檢、重驗核准、鎖內執行。未核准／舊核准只待審，任何不確定寫入停止整批。上一筆合併改變 Catalog 後不得沿用舊提案核准；不強行追求批次吞吐。

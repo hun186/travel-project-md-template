@@ -31,5 +31,14 @@
     "maxFileChars": 200000,
     "maxTotalChars": 4000000,
     "pageSize": 25
+  },
+  "batch": {
+    "enabled": false,
+    "registryFileId": "REPLACE",
+    "approvalFiles": {},
+    "maxAttempts": 10,
+    "maxMerges": 3,
+    "maxMillis": 90000,
+    "priority": []
   }
 }

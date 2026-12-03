@@ -33,3 +33,5 @@ jobs:
         run: node tests/integration_sandbox.cjs
       - name: Catalog scanner
         run: node tests/catalog_sandbox.cjs
+      - name: Bounded batch controller
+        run: node tests/batch_sandbox.cjs

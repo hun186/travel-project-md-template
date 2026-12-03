@@ -29,3 +29,6 @@ Copy orchestrator.js as fourth .gs file when using the structured option. Fresh 
 
 ## Optional live-catalog prototype
 Install catalog.js as fifth .gs source. [CATALOG.md](CATALOG.md) describes strict structured MR files, read-only scanner, configured roots and conservative limits. Default disabled; no deployment.
+
+## Optional bounded batch
+Install batch.js as sixth .gs source; see [BATCH.md](BATCH.md). Preview selects READY candidates, execution requires exact owner-approved fresh proposal per candidate. No automatic semantic approval; static approvals usually stale after first merge. Default disabled.
