@@ -41,3 +41,5 @@ jobs:
         run: node tests/auto_merge_sandbox.cjs
       - name: Reviewer provider adapters
         run: node tests/provider_sandbox.cjs
+      - name: Integrated review batch
+        run: node tests/smart_batch_sandbox.cjs

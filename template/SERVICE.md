@@ -15,3 +15,5 @@ Level 3B-5：選配跨 AI 語意 Review 介面（service/REVIEW.md）；確定�
 Level 3B-6：選配條件式 Auto-Merge，僅公開證據純新增，可信 owner 預授權政策與逐筆來源／獨立審查 attestation、鎖內重驗、回執摘要。仍需人工可信證明，不是全自動 AI 核准；預設停用，未部署。見 service/AUTO_MERGE.md。
 
 Level 3B-7：選配 OpenAI／Anthropic／Gemini API 審查轉接原型，固定端點與逐封包外傳同意，預設停用。手動跨平台審查無須 API Key；模型回覆只作建議，不自動簽發 attestation 或寫入。未實機呼叫，見 service/PROVIDER.md。
+
+Level 3B-8：選配審查批次原型，先保留私人審查槽再呼叫、精確快照重用、呼叫次數預算、可信 attestation 才可條件式合併。不確定結果停整批。非帳戶級費用限制、非無人介入，預設停用，見 service/SMART_BATCH.md。

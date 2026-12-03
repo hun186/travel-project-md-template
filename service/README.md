@@ -41,3 +41,6 @@ Install auto_merge.js as eighth .gs source. [AUTO_MERGE.md](AUTO_MERGE.md): expl
 
 ## Optional API reviewer
 Install provider.js as ninth .gs source; [PROVIDER.md](PROVIDER.md) describes fixed endpoints, explicit per-packet export consent, key storage and advisory output. Manual no-key path remains. Default disabled; no live calls or deployment.
+
+## Optional integrated review batch
+Install smart_batch.js as tenth .gs source; see [SMART_BATCH.md](SMART_BATCH.md). Exact review cache, durable reservation, bounded calls, manual attestation and conditional execution. Disabled by default; not deployed.

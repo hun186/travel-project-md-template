@@ -33,3 +33,5 @@ ENFORCED_SERVICE 僅在部署驗證後啟用。普通代理人只提交 MR，不
 選配條件式合併僅在已驗證服務及 owner 明確政策下允許 evidence append，且來源、審查及 attestation 全部綁定當前提案。模型 PASS 不提供授權；高風險或過期政策停止。已開始交易依 journal 恢復，不當新授權。既有人工 Gate 不變。
 
 選配 API Reviewer 仍遵守資料外傳授權、來源及 owner 核准；不得把 API PASS 或 provider 名稱當獨立身分證明。外部請求後重驗快照與 consent；變動則丟棄結果，不自動重試。
+
+整合批次仍須逐筆檢查新鮮 Catalog、review cache、owner attestation 與預授權；不能沿用過期核准。RESERVED 審查槽或不確定 journal 停止，保留原始稽核資料。

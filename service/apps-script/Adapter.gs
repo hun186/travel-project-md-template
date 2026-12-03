@@ -210,3 +210,64 @@ function runReviewProviderOwner(){
   };
   return RunProviderReview(read,transport,secret,()=>Date.now(),v=>s.digest(v),EvaluateMemoryReview);
 }
+
+ // Owner-only bounded integration. All private job slots are pre-provisioned.
+function runSmartMemoryBatchOwner(){
+  const c=serviceConfig_(),q=c.smartBatch,b=batchConfig_(c),s=serviceStore_(c);
+  if(!q||q.enabled!==true||!c.review?.enabled||!c.autoMerge?.enabled||!c.reviewProvider?.enabled||!q.jobs||Array.isArray(q.jobs))throw Error("SMART_BATCH_DISABLED");
+  const privateIds=Object.values(q.jobs).flatMap(j=>[j.sourcesFileId,j.consentFileId,j.slotFileId,...(j.attestationFileId?[j.attestationFileId]:[])]);
+  const reserved=[c.projectFileId,c.journalFileId,...Object.values(c.targets),b.registryFileId,c.review.policyFileId,c.autoMerge.policyFileId,c.reviewProvider.providerFileId];
+  if(privateIds.some(id=>typeof id!=="string"||!id||reserved.includes(id))||new Set(privateIds).size!==privateIds.length)throw Error("SMART_PRIVATE_ID_SCOPE");
+  const canonical=x=>JSON.stringify((function sort(v){return Array.isArray(v)?v.map(sort):v&&typeof v==="object"?Object.fromEntries(Object.keys(v).sort().map(k=>[k,sort(v[k])])):v;})(x));
+  const hash=x=>s.digest(canonical(x)),same=(a,b)=>canonical(a)===canonical(b);
+  function configFresh(){if(!same(c,serviceConfig_()))throw Error("SMART_CONFIG_CHANGED");}
+  function locked(fn){if(!s.tryLock())throw Error("SMART_BUSY");try{configFresh();return fn();}finally{s.releaseLock();}}
+  function job(k){return Object.prototype.hasOwnProperty.call(q.jobs,k)?q.jobs[k]:null;}
+  function privateSlot_(id){
+    const f=DriveApp.getFileById(id),ps=f.getParents();
+    if(f.isTrashed()||!ps.hasNext()||ps.next().getId()!==c.approvalFolderId||ps.hasNext()||!["text/plain","text/markdown","application/octet-stream"].includes(f.getMimeType()))throw Error("SMART_SLOT_SCOPE");
+    return f;
+  }
+  function current(k){
+    configFresh();
+    const j=job(k),st=batchStateUnderLock_(c,s,b);
+    if(!j||!Object.prototype.hasOwnProperty.call(st.scan.selectedBundles,k))throw Error("SMART_NOT_READY");
+    const input={snapshot:st.snapshot,catalog:st.scan.catalog,bundle:st.scan.selectedBundles[k],timestamp:j.timestamp};
+    const policy=privateJson_(c.review.policyFileId,c.approvalFolderId),sources=privateJson_(j.sourcesFileId,c.approvalFolderId);
+    const proposal=buildMergeProposal(input,v=>s.digest(v));
+    const packet=MemoryReviewRequest(input,proposal,policy,sources,v=>s.digest(v),buildMergeProposal);
+    return {input,sources,providerContext:{packet,policy,provider:privateJson_(c.reviewProvider.providerFileId,c.approvalFolderId),consent:privateJson_(j.consentFileId,c.approvalFolderId)}};
+  }
+  function slot(k){return JSON.parse(privateSlot_(job(k).slotFileId).getBlob().getDataAsString("UTF-8"));}
+  function cachedContext(k,result){
+    const x=current(k),v=slot(k),pc=x.providerContext;
+    const key={projectId:pc.packet.request.projectId,bundleId:k,requestDigest:pc.packet.requestDigest,providerDigest:hash(pc.provider),consentDigest:hash(pc.consent)};
+    if(v.state!=="COMPLETE"||v.format!=="review-slot-v1"||!same(v.key,key)||v.resultDigest!==hash(v.result)||!same(v.result,result))throw Error("SMART_CACHE_CHANGED");
+    if(!job(k).attestationFileId)throw Error("SMART_ATTESTATION_REQUIRED");
+    return {input:x.input,policy:privateJson_(c.autoMerge.policyFileId,c.approvalFolderId),reviewPolicy:pc.policy,sources:x.sources,response:v.result.response,attestation:privateJson_(job(k).attestationFileId,c.approvalFolderId)};
+  }
+  const api=conditionalMemoryApi_(),clock=()=>Date.now();
+  const io={
+    now:clock,
+    readState:()=>locked(()=>batchStateUnderLock_(c,s,b)),
+    review:(k,reserve)=>{
+      if(!job(k))return {status:"REVIEW_REQUIRED"};
+      const ioSlot={digest:v=>s.digest(v),now:clock,tryLock:()=>s.tryLock(),releaseLock:()=>s.releaseLock(),readSlot:()=>slot(k),writeSlot:v=>privateSlot_(job(k).slotFileId).setContent(JSON.stringify(v)+"\n"),
+        send:r=>{
+          const res=UrlFetchApp.fetch(r.url,{method:"post",headers:r.headers,contentType:"application/json",payload:r.body,muteHttpExceptions:true,followRedirects:false,validateHttpsCertificates:true});
+          return {status:res.getResponseCode(),body:res.getContentText("UTF-8")};
+        }};
+      // Only reserve budget on EMPTY; cache reads consume no calls. A conservative
+      // budget reservation can be consumed even when provider consent later fails.
+      const status=locked(()=>slot(k).state);
+      const allowed=status==="EMPTY"?reserve():false;
+      return ReviewSlotJob(ioSlot,()=>current(k).providerContext,(ctx,send)=>ReviewProviderCall(ctx,send,kind=>PropertiesService.getScriptProperties().getProperty("MEMORY_REVIEW_"+kind+"_KEY"),clock(),v=>s.digest(v),EvaluateMemoryReview),EvaluateMemoryReview,allowed);
+    },
+    eligible:(k,result)=>locked(()=>{const plan=ConditionalMemoryPlan(cachedContext(k,result),clock(),v=>s.digest(v),api).plan;return {planDigest:hash(plan),resultRevision:plan.baseRevision+Number(plan.targets.length>0)};}),
+    execute:(k,result,expected)=>ExecuteConditionalMemoryMerge(serviceStore_(c),c,()=>{
+      const ctx=cachedContext(k,result),plan=ConditionalMemoryPlan(ctx,clock(),v=>s.digest(v),api).plan;
+      if(hash(plan)!==expected.planDigest)throw Error("SMART_PLAN_CHANGED");return ctx;
+    },clock,api)
+  };
+  return RunReviewMergeBatch(io,{projectId:c.projectId,maxAttempts:q.maxAttempts,maxMerges:q.maxMerges,maxCalls:q.maxCalls,maxMillis:q.maxMillis,priority:q.priority});
+}

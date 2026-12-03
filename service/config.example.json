@@ -56,5 +56,14 @@
     "enabled": false,
     "providerFileId": "REPLACE",
     "consentFileId": "REPLACE"
+  },
+  "smartBatch": {
+    "enabled": false,
+    "jobs": {},
+    "maxAttempts": 10,
+    "maxMerges": 3,
+    "maxCalls": 2,
+    "maxMillis": 90000,
+    "priority": []
   }
 }
