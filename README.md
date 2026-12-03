@@ -1,4 +1,4 @@
-# Travel Project Markdown Template — v0.3.18
+# Travel Project Markdown Template — v0.3.19
 跨 AI 代理人的長期旅遊研究與規劃記憶範本。延伸原專案的 current-state／memory／decisions／backlog 分流；GitHub 只保存通用模板，實際旅遊專案以 Google Drive (GD) 作為權威工作區。
 ## 一句話開始
 首次只需對有 GitHub／GD 存取能力的 AI 說：
@@ -81,3 +81,6 @@ Locked fresh-input preflight and end-to-end sandbox: `node tests/integration_san
 
 ## Release candidate and acceptance (0.3.18)
 [Acceptance checklist](service/ACCEPTANCE.md) — documented no-deployment mode, sandbox-tested optional service, live tests NOT_RUN. No production activation. Existing project version remains pinned.
+
+## Feature freeze (0.3.19)
+[Delivery boundary](DELIVERY.md): ordinary no-deployment workflow separated from optional sandbox service. Restricted owner-reconciled legacy merged history may be preserved as guards; no live migration or activation.

@@ -51,19 +51,21 @@ function AssembleWorkspaceUpgrade(oldManifest,newManifest,scan,request,digest){
  }
  const project=live.get("context/project.md"),journal=live.get(request.journalPath);
  need(project&&journal&&request.journalPath==="maintenance/upgrade-"+request.upgradeId+".json","ASSEMBLE_JOURNAL");
+ let verifiedHistory={files:[],folders:[],digest:null};
+ if(request.closedHistory!==undefined){try{verifiedHistory=VerifyClosedHistory(scan,staticPaths,request,digest);}catch(e){blocked.push({path:"history",reason:e.message});}}
  for(const l of scan.files){
   if(l.path===request.journalPath||l.path==="context/project.md"||rules.some(r=>r.path===l.path))continue;
   if(l.path.startsWith("context/")&&l.path.endsWith(".md"))guards.push({path:l.path,id:l.id,text:l.text});
-  else if(staticPaths.includes(l.path))guards.push({path:l.path,id:l.id,text:l.text});
+  else if(staticPaths.includes(l.path)||verifiedHistory.files.includes(l.path))guards.push({path:l.path,id:l.id,text:l.text});
   else blocked.push({path:l.path,reason:"UNCLASSIFIED_OR_PENDING_HISTORY"});
  }
  // Only known template infrastructure folders, context subfolders and maintenance allowed.
  const knownFolders=new Set(["maintenance"]);for(const p of om.keys()){const a=p.split("/");a.pop();while(a.length){knownFolders.add(a.join("/"));a.pop()}}
- for(const folder of scan.folders)if(!knownFolders.has(folder.path)&&!folder.path.startsWith("context/"))blocked.push({path:folder.path,reason:"UNCLASSIFIED_OR_PENDING_FOLDER"});
+ for(const folder of scan.folders)if(!knownFolders.has(folder.path)&&!verifiedHistory.folders.includes(folder.path)&&!folder.path.startsWith("context/"))blocked.push({path:folder.path,reason:"UNCLASSIFIED_OR_PENDING_FOLDER"});
  if(blocked.length)return {status:"BLOCKED",blocked,writeAuthorized:false};
  const layout={root:scan.root,files:scan.files.map(({path,id,parentId,mime})=>({path,id,parentId,mime})),folders:scan.folders};
  const canonical=v=>JSON.stringify((function sort(o){return Array.isArray(o)?o.map(sort):o&&typeof o==="object"?Object.fromEntries(Object.keys(o).sort().map(k=>[k,sort(o[k])])):o})(v));
- return {status:"READY_FOR_PLAN",input:{workspaceLayoutDigest:digest(canonical(layout)),family:old.family,projectId:request.projectId,upgradeId:request.upgradeId,projectFileId:project.id,journalId:journal.id,projectText:project.text,fromVersion:old.version,toVersion:next.version,fromCommit:old.commit,toCommit:next.commit,timestamp:request.timestamp,manifestsVerified:true,censusComplete:true,pendingCount:0,rules,guards},layout,writeAuthorized:false};
+ return {status:"READY_FOR_PLAN",input:{workspaceLayoutDigest:digest(canonical(layout)),...(verifiedHistory.digest?{closedHistoryDigest:verifiedHistory.digest}:{}),family:old.family,projectId:request.projectId,upgradeId:request.upgradeId,projectFileId:project.id,journalId:journal.id,projectText:project.text,fromVersion:old.version,toVersion:next.version,fromCommit:old.commit,toCommit:next.commit,timestamp:request.timestamp,manifestsVerified:true,censusComplete:true,pendingCount:0,rules,guards},layout,writeAuthorized:false};
 }
 function GuardedWorkspaceUpgrade(io,assembled,approval,action,execute){
  const need=(v,e)=>{if(!v)throw Error(e)},canonical=v=>JSON.stringify((function sort(o){return Array.isArray(o)?o.map(sort):o&&typeof o==="object"?Object.fromEntries(Object.keys(o).sort().map(k=>[k,sort(o[k])])):o})(v));
@@ -88,4 +90,26 @@ function VerifyUpgradeLayout(assembled,digest){
  need(files.size===expected.size&&[...expected].every(([k,p])=>files.get(k)===p),"UPGRADE_LAYOUT_COVERAGE");
  return true;
 }
-module.exports={BuildRuleManifest,ScanUpgradeWorkspace,AssembleWorkspaceUpgrade,GuardedWorkspaceUpgrade,VerifyUpgradeLayout};
+function VerifyClosedHistory(scan,staticPaths,request,digest){
+ const need=(v,e)=>{if(!v)throw Error(e)},id=v=>typeof v==="string"&&/^[A-Za-z0-9_-]{1,128}$/.test(v);
+ const history=p=>/^(branches|merge-requests|merge-history|conflicts)(\/|$)/.test(p);
+ const actual=scan.files.filter(f=>history(f.path)&&!staticPaths.includes(f.path)),dirs=scan.folders.filter(f=>history(f.path)&&!staticPaths.some(p=>p.startsWith(f.path+"/")));
+ if(!actual.length&&!dirs.length)return {files:[],folders:[],digest:null};
+ const p=request.closedHistory;
+ need(p?.format==="owner-closed-history-v1"&&p.projectId===request.projectId&&p.workspaceId===scan.root&&p.ownerVerified===true&&p.legacyJournalVerifiedClean===true&&Array.isArray(p.records)&&p.records.length>0&&p.records.length<=100,"HISTORY_PROOF_REQUIRED");
+ const project=scan.files.find(f=>f.path==="context/project.md"),journal=scan.files.find(f=>f.path==="context/sync-journal.md");
+ need(project&&journal&&p.projectDigest===digest(project.text)&&p.syncJournalDigest===digest(journal.text),"HISTORY_SNAPSHOT");
+ const revs=project.text.split("\n").filter(l=>l.startsWith("- revision: ")),rev=Number(revs[0]?.slice(12));
+ need(revs.length===1&&/^(0|[1-9]\d*)$/.test(revs[0].slice(12))&&Number.isSafeInteger(rev),"HISTORY_REVISION");
+ const live=new Map(actual.map(f=>[f.id,f])),used=new Set(),bundles=new Set(),mrs=new Set(),revisions=new Set();
+ function bind(a,prefix){const f=live.get(a?.id);need(f&&f.path.startsWith(prefix)&&f.path.endsWith(".md")&&a.path===f.path&&a.digest===digest(f.text)&&!used.has(f.id),"HISTORY_FILE_BINDING");used.add(f.id)}
+ for(const r of p.records){
+  need(r&&id(r.bundleId)&&id(r.mrId)&&!bundles.has(r.bundleId)&&!mrs.has(r.mrId)&&r.outcome==="MERGED"&&r.identityVerified===true&&r.readbackVerified===true&&r.mappingVerified===true&&Number.isSafeInteger(r.baseRevision)&&Number.isSafeInteger(r.resultRevision)&&r.baseRevision>=0&&r.resultRevision>r.baseRevision&&r.resultRevision<=rev&&!revisions.has(r.resultRevision)&&Array.isArray(r.bundleFiles)&&r.bundleFiles.length>0,"HISTORY_RECEIPT_UNVERIFIED");
+  bundles.add(r.bundleId);mrs.add(r.mrId);revisions.add(r.resultRevision);bind(r.mr,"merge-requests/");bind(r.receipt,"merge-history/");for(const a of r.bundleFiles)bind(a,"branches/");
+ }
+ need(used.size===actual.length,"HISTORY_UNCLASSIFIED");
+ for(const d of dirs)need(actual.some(f=>f.path.startsWith(d.path+"/")),"HISTORY_UNKNOWN_FOLDER");
+ const canon=v=>JSON.stringify((function sort(o){return Array.isArray(o)?o.map(sort):o&&typeof o==="object"?Object.fromEntries(Object.keys(o).sort().map(k=>[k,sort(o[k])])):o})(v));
+ return {files:actual.map(f=>f.path),folders:dirs.map(f=>f.path),digest:digest(canon(p))};
+}
+module.exports={BuildRuleManifest,ScanUpgradeWorkspace,AssembleWorkspaceUpgrade,GuardedWorkspaceUpgrade,VerifyUpgradeLayout,VerifyClosedHistory};

@@ -24,3 +24,5 @@ Level 3C-3A: restricted offline placeholder migration plan and sandbox apply/rol
 3C-3B-3: offline committed manifest CLI and bounded recursive simulated workspace census wired to actual rule transaction. Only empty operational history accepted; live GD adapter, actual ACL/runtime and historical compatibility remain open.
 
 Release candidate documentation: service/ACCEPTANCE.md separates documented Level 2 usage, sandbox-tested Level 3 prototypes, and live acceptance evidence. Workspace approval now binds layout and exact coverage; old sessions must re-read installed version before writes. No claim of real permission isolation or live migration.
+
+Feature freeze: default Level 2 delivery and optional Level 3 sandbox candidate separated in DELIVERY.md. Restricted owner-reconciled merged legacy history accepted as immutable guards, not automatic history parser or live migration. Real ACL, cross-platform tests, non-merged legacy history, live migration remain open.

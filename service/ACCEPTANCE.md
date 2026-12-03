@@ -27,3 +27,5 @@
 | M-03 | 隔離工作區實際遷移／回復（待 live writer） | 明確雙授權、原 ID/資料不變、revision 遞增、可恢復 |
 ## 結案判準
 L2-01 至 L2-05 各平台分開記錄；S-01 至 S-08 必須實機完成才能考慮 Level 3；外部 API 另需 S-09。M-03 尚無 live 入口，不得宣稱已完成。任何不支援或未測項記 BLOCKED/NOT_RUN，不以 mock PASS 代替。實機測試需 owner 明確核准；停止服務時先處理 pending journal，不刪歷史。保留實際測試報告在私人工作區。正式啟用是另一次決策。
+
+M-02 refinement: owner-reconciled advancing-revision MERGED history may be retained read-only by the sandbox workspace upgrader; unmatched, no-op, superseded, conflict or unknown history remains blocked. Actual historical provenance and live migration are NOT_RUN.

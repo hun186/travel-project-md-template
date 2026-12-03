@@ -1,5 +1,5 @@
 # Workspace upgrade sandbox
-19 PASS, 0 FAIL (4 new layout binding tests); rule transaction 41 PASS. Actual assembler, recursive census and rule transaction with simulated Drive metadata and storage, mock digest; CI SHA-256. No live GD, ACL or history migration.
+28 PASS, 0 FAIL (9 new closed history checks). Actual engine with simulated Drive, mock digest; CI SHA-256. Owner assertions are not independently verified. No live GD.
 
 - Pinned manifests sorted and version extracted: PASS
 - Duplicate manifest path refused: PASS
@@ -20,3 +20,12 @@
 - Altered layout cannot reuse approval: PASS
 - Omitted data guard cannot be hidden by unchanged layout: PASS
 - Rebound layout still requires new approval: PASS
+- Reconciled history preserved through apply and rollback: PASS
+- Missing receipt verification blocks: PASS
+- Unexpected conflict stays blocked: PASS
+- Receipt digest mismatch blocks: PASS
+- Future receipt revision blocks: PASS
+- History proof binds journal and project: PASS
+- Changing history after approval stops writes: PASS
+- Duplicate proof record blocks: PASS
+- No-op or superseded records remain manual: PASS
