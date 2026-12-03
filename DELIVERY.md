@@ -10,3 +10,5 @@ Optional Level 3: sandbox candidate only; disabled config, no endpoint/trigger/d
 | Real migration and rollback | live adapter and isolated validation | BLOCKED |
 | Cross-platform real resume | independent platform reports | NOT_RUN |
 Freeze feature expansion; only correctness, compatibility, security and acceptance fixes. Production activation requires separate owner approval and real evidence; never claim CI proves ACL. No actual GD touched.
+
+使用入口：[QUICKSTART.md](QUICKSTART.md)、[ACCEPTANCE_RECORD.md](service/ACCEPTANCE_RECORD.md)。文件補正不變更 template/ 或服務程式，不要求既有 GD 升級。

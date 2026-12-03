@@ -10,11 +10,14 @@
 首次使用或切換陌生代理人，完整 GitHub 網址為預設入口，而非選填；不假設代理人知道範本名稱。已定位的同一對話可簡稱「繼續規劃」。代理人應實際讀取 README 與 template/START.md，而非根據名稱猜測內容。若 GitHub 無法讀取，請使用者提供可存取的範本或授權；若 GD 無寫入能力，明示唯讀／待同步，不假裝初始化成功。
 代理人讀 [START.md](template/START.md)，自動判斷 NEW／RESUME／MIGRATION／READ_ONLY，按 [BOOTSTRAP.md](template/BOOTSTRAP.md) 初始化或定位既有記憶，按 [AGENTS.md](template/AGENTS.md) 執行任務並將有持久價值的成果自動提交 GD 分支與 MR、讀回驗證。資訊不足才詢問，已知資訊不重問。無須使用者記住檔名、SHA 或每次提醒同步。
 分享目錄若可被其他人閱讀，代理人須將內部記憶另放私人 GD；用既有分享根 ID 反查，不在共享目錄公開私人入口。既有手冊及分享連結保留。
+## 快速操作入口
+[快速使用指南](QUICKSTART.md)：首次建立、接續、成果狀態與受控合併提詞。[隔離實機驗收紀錄](service/ACCEPTANCE_RECORD.md) 為空白範本。
+
 ## 架構
 - template/AGENTS.md：唯一通用規則與讀取路由。
 - CLAUDE.md、GEMINI.md、CHATGPT.md、.github/copilot-instructions.md：薄入口，不另建一套記憶；其他代理人使用 AGENTS.md。
 - context/：共用現況、近期交接、候選方案、報價、決策、風險、待辦、證據及產物索引。
-- context/templates/：逐筆填寫格式；archive/：只存移出的舊條目。
+- context/templates/：逐筆填寫格式；archive/：保留可定位的歷史與摘要；依 ARCHIVE.md 非破壞性邏輯歸檔，不直接移除原始 MR、bundle、回執或映射。
 - START.md：自然語言啟動、最少詢問與模式判斷。
 - BOOTSTRAP.md：GD 初始化、遷移與衝突處理；VALIDATION.md：驗收情境。
 ## 相容性

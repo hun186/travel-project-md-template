@@ -29,3 +29,5 @@
 L2-01 至 L2-05 各平台分開記錄；S-01 至 S-08 必須實機完成才能考慮 Level 3；外部 API 另需 S-09。M-03 尚無 live 入口，不得宣稱已完成。任何不支援或未測項記 BLOCKED/NOT_RUN，不以 mock PASS 代替。實機測試需 owner 明確核准；停止服務時先處理 pending journal，不刪歷史。保留實際測試報告在私人工作區。正式啟用是另一次決策。
 
 M-02 refinement: owner-reconciled advancing-revision MERGED history may be retained read-only by the sandbox workspace upgrader; unmatched, no-op, superseded, conflict or unknown history remains blocked. Actual historical provenance and live migration are NOT_RUN.
+
+實機驗收另以 [ACCEPTANCE_RECORD.md](ACCEPTANCE_RECORD.md) 私人副本記錄證據；缺實際操作維持 NOT_RUN，缺 live 遷移入口維持 BLOCKED。
